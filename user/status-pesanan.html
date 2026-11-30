@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Status Pesanan & Donasi — COMITHRIFT & Tebar Cinta</title>
+    <title>Status Pesanan & Donasi - COMITHRIFT & Tebar Cinta</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -300,39 +300,18 @@
                 </p>
             </div>
 
-            <!-- TIMELINE PROGRESS PESANAN (Dinamis) -->
+            <!-- TIMELINE PROGRESS PESANAN / DONASI (Dinamis) -->
             <div class="p-5 sm:p-6 bg-surfaceSoft neo-border rounded-2xl text-left space-y-4">
-                <p class="text-xs font-black uppercase tracking-wider text-slateDark flex items-center gap-1.5">
+                <p id="timeline-section-title" class="text-xs font-black uppercase tracking-wider text-slateDark flex items-center gap-1.5">
                     <i data-lucide="clock" class="w-4 h-4 text-brandRed"></i>
-                    Progres Pesanan
+                    <span>Progres Pesanan</span>
                 </p>
                 <div id="timeline-steps" class="space-y-4">
-                    <!-- Default State: Menunggu Pembayaran -->
-                    <div class="flex items-center gap-3">
-                        <div class="w-7 h-7 bg-accentAmber text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">1</div>
-                        <div class="flex-1">
-                            <p class="font-black text-xs text-accentAmber uppercase">Menunggu Pembayaran (Saat Ini)</p>
-                            <p class="text-[10px] font-bold text-slate-500">Selesaikan pembayaran via QRIS atau nomor Virtual Account</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 opacity-50">
-                        <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">2</div>
-                        <div class="flex-1">
-                            <p class="font-black text-xs text-slate-500">Pengemasan oleh Tim Relawan</p>
-                            <p class="text-[10px] font-bold text-slate-400">Menunggu konfirmasi pembayaran lunas</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 opacity-40">
-                        <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
-                        <div class="flex-1">
-                            <p class="font-black text-xs text-slate-500">Pengiriman Menuju Alamat</p>
-                            <p class="text-[10px] font-bold text-slate-400">Nomor resi akan dikirim via WhatsApp</p>
-                        </div>
-                    </div>
+                    <!-- Diisi dinamis oleh renderOrderUI() -->
                 </div>
             </div>
 
-            <!-- RINCIAN PESANAN -->
+            <!-- RINCIAN PESANAN / DONASI -->
             <div class="p-5 bg-white neo-border rounded-2xl text-left space-y-3">
                 <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
                     <div>
@@ -347,18 +326,18 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-bold">
                     <div class="space-y-1">
-                        <p class="text-[10px] uppercase text-slate-500 font-black">Item Dipesan:</p>
+                        <p id="item-dipesan-label" class="text-[10px] uppercase text-slate-500 font-black">Item Dipesan:</p>
                         <div id="packing-items-list" class="space-y-1 text-neoBlack font-black">
-                            <p>Memuat item pesanan...</p>
+                            <p>Memuat rincian...</p>
                         </div>
                         <p id="packing-donation-row" class="text-brandRed">Donasi Kasih</p>
                     </div>
                     <div class="space-y-1 sm:text-right">
                         <p class="text-[10px] uppercase text-slate-500 font-black">Total Pembayaran:</p>
                         <p id="packing-total-val" class="text-base font-black text-brandRed">Rp 0</p>
-                        <p id="packing-recipient-info" class="text-[10px] text-slate-500">Penerima: -</p>
+                        <p id="packing-recipient-info" class="text-[10px] text-slate-500">Donatur/Penerima: -</p>
                         <p id="packing-delivery-info" class="text-[10px] font-bold text-slate-700">Metode: -</p>
-                        <p id="packing-notes-info" class="text-[10px] italic text-slate-500">Catatan: -</p>
+                        <p id="packing-notes-info" class="text-[10px] italic text-slate-500">Pesan: -</p>
                     </div>
                 </div>
             </div>
@@ -372,6 +351,13 @@
                     <span>Lanjutkan Pembayaran Sekarang</span>
                 </button>
 
+                <!-- Tombol Kembali ke Beranda (Hanya Muncul jika Sudah Dibayar) -->
+                <a href="dasboard.html" id="back-home-btn"
+                    class="hidden w-full py-3.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 min-h-[48px]">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>Kembali ke Beranda</span>
+                </a>
+
                 <!-- Tombol WhatsApp Konfirmasi -->
                 <button type="button" onclick="sendWhatsAppConfirmation()"
                     class="w-full py-3.5 bg-waGreen text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 min-h-[48px]">
@@ -379,15 +365,15 @@
                     <span id="wa-button-label">Hubungi WhatsApp Tim Relawan</span>
                 </button>
 
-                <!-- Tombol Batalkan / Belanja Ulang jika Token Kedaluwarsa -->
+                <!-- Tombol Batalkan Tagihan (Hanya Muncul jika Menunggu Pembayaran) -->
                 <button type="button" id="cancel-order-btn" onclick="cancelAndReorder()"
                     class="w-full py-3 bg-surfaceSoft text-slate-700 hover:text-brandRed neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 min-h-[44px]">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span>Batalkan Tagihan Ini & Belanja Ulang</span>
+                    <span id="cancel-btn-label">Batalkan Tagihan Ini & Belanja Ulang</span>
                 </button>
 
-                <p class="text-[11px] font-bold text-slate-500">
-                    Kamu dapat menutup halaman ini kapan saja. Tagihan ini tetap tersimpan di perangkat tokomu.
+                <p id="footer-storage-note" class="text-[11px] font-bold text-slate-500">
+                    Kamu dapat menutup halaman ini kapan saja. Bukti kuitansi donasi ini tetap tersimpan di peramban perangkatmu.
                 </p>
             </div>
 
@@ -490,9 +476,43 @@
             const statusIconBox = document.getElementById('status-icon-box');
             const statusTitle = document.getElementById('status-title');
             const statusDesc = document.getElementById('status-desc');
+            const timelineTitle = document.getElementById('timeline-section-title');
             const timelineSteps = document.getElementById('timeline-steps');
             const payAgainBtn = document.getElementById('pay-again-btn');
+            const backHomeBtn = document.getElementById('back-home-btn');
+            const cancelOrderBtn = document.getElementById('cancel-order-btn');
+            const cancelBtnLabel = document.getElementById('cancel-btn-label');
             const waButtonLabel = document.getElementById('wa-button-label');
+            const orderBadge = document.getElementById('order-badge');
+            const itemDipesanLabel = document.getElementById('item-dipesan-label');
+            const footerStorageNote = document.getElementById('footer-storage-note');
+
+            if (timelineTitle) {
+                timelineTitle.innerHTML = `
+                    <i data-lucide="clock" class="w-4 h-4 text-brandRed"></i>
+                    <span>${isDirectDonation ? 'Status Penyaluran Donasi' : 'Progres Pesanan'}</span>
+                `;
+            }
+
+            if (orderBadge) {
+                if (isDirectDonation) {
+                    orderBadge.className = 'bg-red-100 text-brandRed text-[10px] font-black px-2.5 py-1 rounded-md neo-border-sm uppercase';
+                    orderBadge.textContent = 'Donasi Kemanusiaan';
+                } else {
+                    orderBadge.className = 'bg-surfaceSoft text-neoBlack text-[10px] font-black px-2.5 py-1 rounded-md neo-border-sm uppercase';
+                    orderBadge.textContent = 'Karya Relawan';
+                }
+            }
+
+            if (itemDipesanLabel) {
+                itemDipesanLabel.textContent = isDirectDonation ? 'Program Donasi:' : 'Item Dipesan:';
+            }
+
+            if (footerStorageNote) {
+                footerStorageNote.textContent = isDirectDonation
+                    ? 'Kamu dapat menutup halaman ini kapan saja. Bukti kuitansi donasi ini tetap tersimpan di peramban perangkatmu.'
+                    : 'Kamu dapat menutup halaman ini kapan saja. Data tagihan ini tetap tersimpan di peramban perangkatmu.';
+            }
 
             if (isPaid) {
                 if (statusBadge) {
@@ -509,11 +529,14 @@
                 }
                 if (statusDesc) {
                     statusDesc.textContent = isDirectDonation
-                        ? 'Jazakumullah khairan katsiran! Dana donasi langsung yang kamu salurkan telah masuk ke kas program Tebar Cinta untuk disalurkan dalam bentuk nutrisi dan kebutuhan medis balita.'
+                        ? 'Terima kasih yang sebesar-besarnya atas kepedulian dan kebaikan hatimu! Donasi yang kamu salurkan telah tercatat di sistem kas program Tebar Cinta untuk mendukung pemenuhan gizi dan penanganan medis balita prasejahtera.'
                         : 'Terima kasih atas kebaikanmu! Tim relawan sedang menyiapkan barang pesananmu dengan cermat sebelum diserahkan ke jasa ekspedisi.';
                 }
 
                 if (payAgainBtn) payAgainBtn.style.display = 'none';
+                if (cancelOrderBtn) cancelOrderBtn.style.display = 'none';
+                if (backHomeBtn) backHomeBtn.classList.remove('hidden');
+
                 if (waButtonLabel) {
                     waButtonLabel.textContent = isDirectDonation
                         ? 'Konfirmasi Bukti Donasi ke WhatsApp Admin'
@@ -545,7 +568,7 @@
                                 <div class="w-7 h-7 bg-brandRed text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
                                 <div class="flex-1">
                                     <p class="font-black text-xs text-brandRed uppercase">Penyaluran Nutrisi & Medis Balita (Tahap Penyaluran)</p>
-                                    <p class="text-[10px] font-bold text-slate-500">Laporan foto & dokumentasi akan dipublikasikan di feed sosial</p>
+                                    <p class="text-[10px] font-bold text-slate-500">Dana dialokasikan untuk paket nutrisi dan kebutuhan medis balita</p>
                                 </div>
                             </div>
                         `;
@@ -596,6 +619,13 @@
                 }
 
                 if (payAgainBtn) payAgainBtn.style.display = 'flex';
+                if (cancelOrderBtn) {
+                    cancelOrderBtn.style.display = 'flex';
+                    if (cancelBtnLabel) {
+                        cancelBtnLabel.textContent = isDirectDonation ? 'Batalkan Tagihan Donasi' : 'Batalkan Tagihan Ini & Belanja Ulang';
+                    }
+                }
+                if (backHomeBtn) backHomeBtn.classList.add('hidden');
                 if (waButtonLabel) waButtonLabel.textContent = 'Kirim Bukti Pembayaran ke WhatsApp Admin';
 
                 if (timelineSteps) {
@@ -618,7 +648,7 @@
                             <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
                             <div class="flex-1">
                                 <p class="font-black text-xs text-slate-500">${isDirectDonation ? 'Penyaluran Nutrisi Balita' : 'Pengiriman Menuju Alamat'}</p>
-                                <p class="text-[10px] font-bold text-slate-400">${isDirectDonation ? 'Dokumentasi kegiatan di posko' : 'Nomor resi akan dikirim via WhatsApp'}</p>
+                                <p class="text-[10px] font-bold text-slate-400">${isDirectDonation ? 'Alokasi paket nutrisi & medis' : 'Nomor resi akan dikirim via WhatsApp'}</p>
                             </div>
                         </div>
                     `;
@@ -715,9 +745,14 @@
 
         // Batalkan tagihan pending dan belanja ulang
         function cancelAndReorder() {
-            if (confirm("Apakah kamu ingin membatalkan tagihan pesanan ini dan kembali memilih produk di katalog?")) {
+            const isDirectDonation = currentOrder && (!currentOrder.items || currentOrder.items.length === 0) && (Number(currentOrder.total_belanja) === 0 || !currentOrder.total_belanja);
+            const promptMsg = isDirectDonation
+                ? "Apakah kamu ingin membatalkan tagihan donasi ini dan kembali ke halaman utama?"
+                : "Apakah kamu ingin membatalkan tagihan pesanan ini dan kembali memilih produk di katalog?";
+
+            if (confirm(promptMsg)) {
                 localStorage.removeItem('lastOrder');
-                showToast("Tagihan sebelumnya telah dibersihkan.", "info");
+                showToast(isDirectDonation ? "Tagihan donasi telah dibatalkan." : "Tagihan pesanan telah dibatalkan.", "info");
                 setTimeout(() => {
                     window.location.href = "dasboard.html";
                 }, 400);
