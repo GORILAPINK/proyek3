@@ -484,6 +484,7 @@
             if (!order) return;
 
             const isPaid = order.status_pesanan === 'dibayar';
+            const isDirectDonation = (!order.items || order.items.length === 0) && (Number(order.total_belanja) === 0 || !order.total_belanja);
 
             const statusBadge = document.getElementById('status-badge');
             const statusIconBox = document.getElementById('status-icon-box');
@@ -496,43 +497,85 @@
             if (isPaid) {
                 if (statusBadge) {
                     statusBadge.className = 'bg-accentGreen text-white text-[11px] font-black px-3.5 py-1 rounded-full neo-border-sm uppercase tracking-wider inline-block';
-                    statusBadge.textContent = 'Pembayaran Terverifikasi';
+                    statusBadge.textContent = isDirectDonation ? 'Donasi Terverifikasi' : 'Pembayaran Terverifikasi';
                 }
                 if (statusIconBox) {
-                    statusIconBox.innerHTML = '<i data-lucide="package-check" class="w-12 h-12 text-brandRed"></i>';
+                    statusIconBox.innerHTML = isDirectDonation
+                        ? '<i data-lucide="heart-handshake" class="w-12 h-12 text-brandRed"></i>'
+                        : '<i data-lucide="package-check" class="w-12 h-12 text-brandRed"></i>';
                 }
-                if (statusTitle) statusTitle.textContent = 'Pesanan Sedang Dikemas';
-                if (statusDesc) statusDesc.textContent = 'Terima kasih atas kebaikanmu! Tim relawan sedang menyiapkan barang pesananmu dengan cermat sebelum diserahkan ke jasa ekspedisi.';
+                if (statusTitle) {
+                    statusTitle.textContent = isDirectDonation ? 'Donasi Kasih Telah Diterima' : 'Pesanan Sedang Dikemas';
+                }
+                if (statusDesc) {
+                    statusDesc.textContent = isDirectDonation
+                        ? 'Jazakumullah khairan katsiran! Dana donasi langsung yang kamu salurkan telah masuk ke kas program Tebar Cinta untuk disalurkan dalam bentuk nutrisi dan kebutuhan medis balita.'
+                        : 'Terima kasih atas kebaikanmu! Tim relawan sedang menyiapkan barang pesananmu dengan cermat sebelum diserahkan ke jasa ekspedisi.';
+                }
 
                 if (payAgainBtn) payAgainBtn.style.display = 'none';
-                if (waButtonLabel) waButtonLabel.textContent = 'Konfirmasi Pengiriman ke WhatsApp Admin';
+                if (waButtonLabel) {
+                    waButtonLabel.textContent = isDirectDonation
+                        ? 'Konfirmasi Bukti Donasi ke WhatsApp Admin'
+                        : 'Konfirmasi Pengiriman ke WhatsApp Admin';
+                }
 
                 if (timelineSteps) {
-                    timelineSteps.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <div class="w-7 h-7 bg-accentGreen text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">
-                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                    if (isDirectDonation) {
+                        timelineSteps.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 bg-accentGreen text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-black text-xs text-neoBlack">Pembayaran Donasi Diterima</p>
+                                    <p class="text-[10px] font-bold text-slate-500">Otomatis diverifikasi melalui Midtrans Payment Gateway</p>
+                                </div>
                             </div>
-                            <div class="flex-1">
-                                <p class="font-black text-xs text-neoBlack">Pembayaran Donasi Diterima</p>
-                                <p class="text-[10px] font-bold text-slate-500">Otomatis diverifikasi oleh sistem COMITHRIFT</p>
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 bg-accentGreen text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-black text-xs text-neoBlack">Alokasi Kas Program Tebar Cinta</p>
+                                    <p class="text-[10px] font-bold text-slate-500">Tercatat di sistem akuntansi donasi donatur</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-7 h-7 bg-brandRed text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">2</div>
-                            <div class="flex-1">
-                                <p class="font-black text-xs text-brandRed uppercase">Sedang Dikemas Relawan (Saat Ini)</p>
-                                <p class="text-[10px] font-bold text-slate-500">Pemeriksaan kualitas & pengemasan rapi</p>
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 bg-brandRed text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
+                                <div class="flex-1">
+                                    <p class="font-black text-xs text-brandRed uppercase">Penyaluran Nutrisi & Medis Balita (Tahap Penyaluran)</p>
+                                    <p class="text-[10px] font-bold text-slate-500">Laporan foto & dokumentasi akan dipublikasikan di feed sosial</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-3 opacity-60">
-                            <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
-                            <div class="flex-1">
-                                <p class="font-black text-xs text-slate-500">Pengiriman Menuju Alamat</p>
-                                <p class="text-[10px] font-bold text-slate-400">Nomor resi akan dikirim via WhatsApp</p>
+                        `;
+                    } else {
+                        timelineSteps.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 bg-accentGreen text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-black text-xs text-neoBlack">Pembayaran Donasi Diterima</p>
+                                    <p class="text-[10px] font-bold text-slate-500">Otomatis diverifikasi oleh sistem COMITHRIFT</p>
+                                </div>
                             </div>
-                        </div>
-                    `;
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 bg-brandRed text-white neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">2</div>
+                                <div class="flex-1">
+                                    <p class="font-black text-xs text-brandRed uppercase">Sedang Dikemas Relawan (Saat Ini)</p>
+                                    <p class="text-[10px] font-bold text-slate-500">Pemeriksaan kualitas & pengemasan rapi</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 opacity-60">
+                                <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
+                                <div class="flex-1">
+                                    <p class="font-black text-xs text-slate-500">Pengiriman Menuju Alamat</p>
+                                    <p class="text-[10px] font-bold text-slate-400">Nomor resi akan dikirim via WhatsApp</p>
+                                </div>
+                            </div>
+                        `;
+                    }
                 }
             } else {
                 // Menunggu Pembayaran
@@ -543,8 +586,14 @@
                 if (statusIconBox) {
                     statusIconBox.innerHTML = '<i data-lucide="clock" class="w-12 h-12 text-accentAmber"></i>';
                 }
-                if (statusTitle) statusTitle.textContent = 'Menunggu Pembayaran Donasi';
-                if (statusDesc) statusDesc.textContent = 'Pesanan telah dicatat di sistem. Silakan selesaikan pembayaran sesuai channel yang kamu pilih agar tim relawan dapat mulai memproses pengemasan barang.';
+                if (statusTitle) {
+                    statusTitle.textContent = isDirectDonation ? 'Menunggu Pembayaran Donasi Kasih' : 'Menunggu Pembayaran Donasi';
+                }
+                if (statusDesc) {
+                    statusDesc.textContent = isDirectDonation
+                        ? 'Transaksi donasi langsung telah dicatat di sistem. Silakan selesaikan pembayaran via QRIS atau Transfer Bank agar dana segera tersalurkan ke program.'
+                        : 'Pesanan telah dicatat di sistem. Silakan selesaikan pembayaran sesuai channel yang kamu pilih agar tim relawan dapat mulai memproses pengemasan barang.';
+                }
 
                 if (payAgainBtn) payAgainBtn.style.display = 'flex';
                 if (waButtonLabel) waButtonLabel.textContent = 'Kirim Bukti Pembayaran ke WhatsApp Admin';
@@ -561,15 +610,15 @@
                         <div class="flex items-center gap-3 opacity-50">
                             <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">2</div>
                             <div class="flex-1">
-                                <p class="font-black text-xs text-slate-500">Pengemasan oleh Tim Relawan</p>
+                                <p class="font-black text-xs text-slate-500">${isDirectDonation ? 'Pencatatan Kas Donasi' : 'Pengemasan oleh Tim Relawan'}</p>
                                 <p class="text-[10px] font-bold text-slate-400">Menunggu konfirmasi pembayaran lunas</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3 opacity-40">
                             <div class="w-7 h-7 bg-white text-slate-400 neo-border-sm rounded-full flex items-center justify-center font-black text-xs shrink-0">3</div>
                             <div class="flex-1">
-                                <p class="font-black text-xs text-slate-500">Pengiriman Menuju Alamat</p>
-                                <p class="text-[10px] font-bold text-slate-400">Nomor resi akan dikirim via WhatsApp</p>
+                                <p class="font-black text-xs text-slate-500">${isDirectDonation ? 'Penyaluran Nutrisi Balita' : 'Pengiriman Menuju Alamat'}</p>
+                                <p class="text-[10px] font-bold text-slate-400">${isDirectDonation ? 'Dokumentasi kegiatan di posko' : 'Nomor resi akan dikirim via WhatsApp'}</p>
                             </div>
                         </div>
                     `;
@@ -596,6 +645,8 @@
                         p.textContent = `${name} (Rp ${price.toLocaleString('id-ID')})`;
                         itemsListEl.appendChild(p);
                     });
+                } else if (isDirectDonation) {
+                    itemsListEl.innerHTML = '<p class="text-brandRed font-black">Program Donasi Langsung (Dukungan Nutrisi & Medis Balita)</p>';
                 } else {
                     itemsListEl.innerHTML = '<p class="text-slate-400 italic">Item pesanan tersimpan</p>';
                 }
@@ -603,26 +654,28 @@
 
             if (donationEl) {
                 const donasi = Number(order.nominal_donasi || 0);
-                donationEl.textContent = donasi > 0 ? `Donasi Kasih (Rp ${donasi.toLocaleString('id-ID')})` : 'Tanpa Donasi Tambahan';
+                donationEl.textContent = isDirectDonation
+                    ? `Donasi Nutrisi & Medis Balita (Rp ${donasi.toLocaleString('id-ID')})`
+                    : (donasi > 0 ? `Donasi Kasih (Rp ${donasi.toLocaleString('id-ID')})` : 'Tanpa Donasi Tambahan');
             }
 
             if (totalEl) {
-                const total = Number(order.total_bayar || (order.total_belanja + order.nominal_donasi) || 0);
+                const total = Number(order.total_bayar || (Number(order.total_belanja || 0) + Number(order.nominal_donasi || 0)) || 0);
                 totalEl.textContent = `Rp ${total.toLocaleString('id-ID')}`;
             }
 
             if (recipientEl && order.nama_pembeli) {
-                recipientEl.textContent = `Penerima: ${order.nama_pembeli} (${order.kontak_whatsapp || '-'})`;
+                recipientEl.textContent = `Donatur/Penerima: ${order.nama_pembeli} (${order.kontak_whatsapp || '-'})`;
             }
 
             const deliveryEl = document.getElementById('packing-delivery-info');
             const notesEl = document.getElementById('packing-notes-info');
             if (deliveryEl) {
-                deliveryEl.textContent = `Metode: ${order.metode_serah_terima || 'Pengiriman Kurir'}`;
+                deliveryEl.textContent = `Metode: ${order.metode_serah_terima || 'Donasi Digital'}`;
             }
             if (notesEl) {
                 const noteVal = order.catatan && order.catatan !== '-' ? order.catatan : 'Tidak ada catatan';
-                notesEl.textContent = `Catatan: ${noteVal}`;
+                notesEl.textContent = `Pesan: ${noteVal}`;
             }
 
             lucide.createIcons();
@@ -678,14 +731,22 @@
             const delivery = currentOrder && currentOrder.metode_serah_terima ? currentOrder.metode_serah_terima : "Pengiriman Kurir";
             const notes = currentOrder && currentOrder.catatan && currentOrder.catatan !== "-" ? currentOrder.catatan : "Tidak ada catatan";
             const isPaid = currentOrder && currentOrder.status_pesanan === 'dibayar';
+            const isDirectDonation = currentOrder && (!currentOrder.items || currentOrder.items.length === 0) && (Number(currentOrder.total_belanja) === 0 || !currentOrder.total_belanja);
 
-            const itemsStr = currentOrder && Array.isArray(currentOrder.items) && currentOrder.items.length > 0
-                ? currentOrder.items.map(it => it.nama_produk || it.name || 'Produk').join(', ')
-                : 'Produk Thrift';
+            let message = "";
+            if (isDirectDonation) {
+                message = isPaid
+                    ? `Halo Admin Tebar Cinta, saya telah menyalurkan donasi langsung ${invoice} a.n. ${buyer}.\nNominal Donasi: Rp ${total.toLocaleString('id-ID')}\nPesan/Doa: ${notes}\nStatus: Lunas Terverifikasi.\nMohon dicatat dalam pembukuan donasi program. Terima kasih banyak!`
+                    : `Halo Admin Tebar Cinta, saya ingin konfirmasi donasi langsung ${invoice} a.n. ${buyer}.\nNominal Donasi: Rp ${total.toLocaleString('id-ID')}\nPesan/Doa: ${notes}\nMohon info/verifikasi pembayarannya ya. Terima kasih!`;
+            } else {
+                const itemsStr = currentOrder && Array.isArray(currentOrder.items) && currentOrder.items.length > 0
+                    ? currentOrder.items.map(it => it.nama_produk || it.name || 'Produk').join(', ')
+                    : 'Produk Thrift';
 
-            const message = isPaid
-                ? `Halo Admin Tebar Cinta, saya telah menyelesaikan pembayaran untuk pesanan ${invoice} a.n. ${buyer}.\nItem: ${itemsStr}\nTotal Bayar: Rp ${total.toLocaleString('id-ID')}\nMetode: ${delivery}\nCatatan: ${notes}\nMohon konfirmasi pesanan saya ya! Terima kasih.`
-                : `Halo Admin Tebar Cinta, saya ingin konfirmasi pesanan ${invoice} a.n. ${buyer}.\nItem: ${itemsStr}\nTotal Tagihan: Rp ${total.toLocaleString('id-ID')}\nMetode: ${delivery}\nCatatan: ${notes}\nMohon info rekening/verifikasi pembayarannya. Terima kasih.`;
+                message = isPaid
+                    ? `Halo Admin Tebar Cinta, saya telah menyelesaikan pembayaran untuk pesanan ${invoice} a.n. ${buyer}.\nItem: ${itemsStr}\nTotal Bayar: Rp ${total.toLocaleString('id-ID')}\nMetode: ${delivery}\nCatatan: ${notes}\nMohon konfirmasi pesanan saya ya! Terima kasih.`
+                    : `Halo Admin Tebar Cinta, saya ingin konfirmasi pesanan ${invoice} a.n. ${buyer}.\nItem: ${itemsStr}\nTotal Tagihan: Rp ${total.toLocaleString('id-ID')}\nMetode: ${delivery}\nCatatan: ${notes}\nMohon info rekening/verifikasi pembayarannya. Terima kasih.`;
+            }
 
             const text = encodeURIComponent(message);
             window.open(`https://wa.me/6281234567890?text=${text}`, '_blank');

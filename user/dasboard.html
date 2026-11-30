@@ -16,6 +16,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap"
         rel="stylesheet">
 
+    <!-- Midtrans Snap JS (Sandbox) -->
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="SB-Mid-client-pxANVyOi8_1ptcZt"></script>
+
     <!-- Konfigurasi Tailwind Palet Neo-Brutalism -->
     <script>
         tailwind.config = {
@@ -437,6 +441,96 @@
 
     </main>
 
+    <!-- MODAL DONASI LANGSUNG (Accessible Neo-Brutalist Dialog) -->
+    <div id="direct-donate-modal" role="dialog" aria-modal="true" aria-labelledby="modal-donate-title"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neoBlack/60 backdrop-blur-sm hidden">
+        <div class="bg-surfaceBg neo-border rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-neo-xl relative max-h-[90vh] overflow-y-auto">
+            <!-- Header Modal -->
+            <div class="flex items-start justify-between border-b-2 border-neoBlack pb-4">
+                <div class="space-y-1">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-brandRed font-black text-[11px] rounded-lg uppercase tracking-wider neo-border-sm">
+                        <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+                        Donasi Bebas Tanpa Belanja
+                    </span>
+                    <h3 id="modal-donate-title" class="text-xl sm:text-2xl font-black uppercase text-neoBlack tracking-tight">
+                        Formulir Donasi Langsung
+                    </h3>
+                </div>
+                <button type="button" onclick="closeDonationModal()"
+                    class="p-2 neo-border-sm rounded-lg bg-surfaceSoft hover:bg-brandRed hover:text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    aria-label="Tutup formulir donasi">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Rincian Nominal Donasi Terpilih -->
+            <div class="bg-surfaceSoft neo-border-sm rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nominal Donasi Kasih</p>
+                    <p id="modal-display-amount" class="text-2xl font-black text-brandRed">Rp 50.000</p>
+                </div>
+                <button type="button" onclick="closeDonationModal(); scrollToDonasi();"
+                    class="text-xs font-black text-neoBlack underline hover:text-brandRed">
+                    Ubah
+                </button>
+            </div>
+
+            <!-- Form Donatur -->
+            <form id="direct-donation-form" onsubmit="submitDirectDonation(event)" class="space-y-4">
+                <div class="space-y-1">
+                    <label for="donor-name" class="font-black uppercase text-xs tracking-wider block">
+                        Nama Donatur / Samaran <span class="text-brandRed" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="donor-name" required placeholder="cth. Hamba Allah / Ahmad"
+                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none min-h-[44px]">
+                </div>
+
+                <div class="space-y-1">
+                    <label for="donor-phone" class="font-black uppercase text-xs tracking-wider block">
+                        Nomor WhatsApp Aktif <span class="text-brandRed" aria-hidden="true">*</span>
+                    </label>
+                    <input type="tel" id="donor-phone" required minlength="9" placeholder="08xxxxxxxxxx"
+                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none min-h-[44px]">
+                    <p class="text-[11px] font-bold text-slate-500">Bukti struk dan kuitansi donasi akan dikirimkan ke nomor ini.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <label for="donor-note" class="font-black uppercase text-xs tracking-wider block">
+                        Doa atau Pesan Kebaikan (Opsional)
+                    </label>
+                    <textarea id="donor-note" rows="2" placeholder="Semoga berkah dan meringankan nutrisi balita prasejahtera."
+                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none leading-relaxed"></textarea>
+                </div>
+
+                <div class="space-y-2 pt-2">
+                    <label class="font-black uppercase text-xs tracking-wider block">
+                        Metode Pembayaran Midtrans
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="p-2.5 bg-white neo-border-sm rounded-xl flex items-center gap-2 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
+                            <input type="radio" name="modal_payment_method" value="all" checked class="accent-brandRed sr-only">
+                            <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+                            <span class="font-bold text-xs">Semua Channel</span>
+                        </label>
+                        <label class="p-2.5 bg-white neo-border-sm rounded-xl flex items-center gap-2 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
+                            <input type="radio" name="modal_payment_method" value="qris" class="accent-brandRed sr-only">
+                            <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+                            <span class="font-bold text-xs">QRIS / GoPay</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="btn-submit-direct-donation"
+                        class="w-full py-4 bg-brandRed text-white font-black neo-btn rounded-xl text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2 min-h-[48px]">
+                        <span>Buka Pembayaran Midtrans</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer
         class="bg-neoBlack text-white neo-border border-x-0 border-b-0 py-6 text-center text-xs font-bold text-slate-400 mt-auto">
@@ -700,9 +794,15 @@
         function openCustomDonasi() {
             const wrap = document.getElementById('custom-nominal-wrap');
             wrap.classList.remove('hidden');
-            document.getElementById('custom-nominal-input').focus();
+            const customInput = document.getElementById('custom-nominal-input');
+            customInput.focus();
+            const buttons = document.querySelectorAll('.nominal-btn');
+            buttons.forEach(btn => btn.classList.remove('bg-brandRed', 'text-white'));
+            const nominalLainBtn = buttons[3];
+            if (nominalLainBtn) nominalLainBtn.classList.add('bg-brandRed', 'text-white');
         }
 
+        // Buka Modal Donasi Langsung Bebas Tanpa Belanja
         function salurkanDonasi() {
             const customInput = document.getElementById('custom-nominal-input');
             let amount = selectedDonationAmount;
@@ -713,10 +813,160 @@
                 showToast('Masukkan nominal donasi minimal Rp 5.000.', 'error');
                 return;
             }
-            showToast(`Terima kasih! Donasi sebesar Rp ${amount.toLocaleString('id-ID')} sedang diteruskan ke pembayaran.`, 'success');
-            setTimeout(() => {
-                window.location.href = 'checkout.html';
-            }, 1000);
+
+            selectedDonationAmount = amount;
+            const displayEl = document.getElementById('modal-display-amount');
+            if (displayEl) {
+                displayEl.textContent = `Rp ${amount.toLocaleString('id-ID')}`;
+            }
+
+            const modal = document.getElementById('direct-donate-modal');
+            modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+
+            const nameInput = document.getElementById('donor-name');
+            if (nameInput) {
+                setTimeout(() => nameInput.focus(), 100);
+            }
+            lucide.createIcons();
+        }
+
+        function closeDonationModal() {
+            const modal = document.getElementById('direct-donate-modal');
+            modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        // Keyboard accessibility: ESC untuk tutup modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('direct-donate-modal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    closeDonationModal();
+                }
+            }
+        });
+
+        // Submit Donasi Langsung ke Backend & Buka Midtrans Snap
+        async function submitDirectDonation(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('donor-name').value.trim();
+            const phone = document.getElementById('donor-phone').value.trim();
+            const note = document.getElementById('donor-note').value.trim();
+            const selectedMethodEl = document.querySelector('input[name="modal_payment_method"]:checked');
+            const selectedMethod = selectedMethodEl ? selectedMethodEl.value : 'all';
+
+            if (!name || !phone) {
+                showToast('Nama dan nomor WhatsApp wajib diisi.', 'error');
+                return;
+            }
+
+            const amount = selectedDonationAmount || 50000;
+            const submitBtn = document.getElementById('btn-submit-direct-donation');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75');
+            submitBtn.innerHTML = `
+                <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                <span>Menghubungi Midtrans...</span>
+            `;
+            lucide.createIcons();
+
+            const payload = {
+                nama_pembeli: name,
+                kontak_whatsapp: phone,
+                metode_serah_terima: "Donasi Digital Langsung",
+                nominal_donasi: amount,
+                catatan: note || "Donasi Program Dukungan Nutrisi & Medis Balita",
+                metode_pembayaran: selectedMethod,
+                items: []
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/pesanan`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.data) {
+                    const errMsg = (result.error && result.error.message) || result.pesan || 'Gagal membuat transaksi donasi.';
+                    throw new Error(errMsg);
+                }
+
+                const order = result.data;
+
+                const orderDataToStore = {
+                    kode_pesanan: order.kode_pesanan,
+                    nama_pembeli: name,
+                    kontak_whatsapp: phone,
+                    catatan: note || "Donasi Program Dukungan Nutrisi & Medis Balita",
+                    alamat: "Penyaluran Program Tebar Cinta (Tanpa Pengiriman Barang)",
+                    metode_serah_terima: "Donasi Digital Langsung",
+                    metode_pembayaran: selectedMethod,
+                    total_belanja: 0,
+                    nominal_donasi: amount,
+                    total_bayar: amount,
+                    snap_token: order.snap_token || "",
+                    snap_redirect_url: order.snap_redirect_url || "",
+                    items: [],
+                    status_pesanan: "menunggu_pembayaran",
+                    tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                };
+                localStorage.setItem('lastOrder', JSON.stringify(orderDataToStore));
+
+                closeDonationModal();
+                showToast(`Donasi #${order.kode_pesanan} disiapkan! Membuka pop-up pembayaran...`, 'success');
+
+                if (order.snap_token && typeof window.snap !== 'undefined') {
+                    window.snap.pay(order.snap_token, {
+                        onSuccess: function (snapRes) {
+                            showToast('Alhamdulillah, donasi berhasil dikonfirmasi!', 'success');
+                            orderDataToStore.status_pesanan = 'dibayar';
+                            localStorage.setItem('lastOrder', JSON.stringify(orderDataToStore));
+                            setTimeout(() => {
+                                window.location.href = `status-pesanan.html?kode=${encodeURIComponent(order.kode_pesanan)}`;
+                            }, 1000);
+                        },
+                        onPending: function (snapRes) {
+                            showToast('Menunggu pembayaran donasi diselesaikan...', 'info');
+                            orderDataToStore.status_pesanan = 'menunggu_pembayaran';
+                            localStorage.setItem('lastOrder', JSON.stringify(orderDataToStore));
+                            setTimeout(() => {
+                                window.location.href = `status-pesanan.html?kode=${encodeURIComponent(order.kode_pesanan)}`;
+                            }, 1000);
+                        },
+                        onError: function (snapRes) {
+                            showToast('Pembayaran donasi dibatalkan atau gagal.', 'error');
+                            setTimeout(() => {
+                                window.location.href = `status-pesanan.html?kode=${encodeURIComponent(order.kode_pesanan)}`;
+                            }, 1200);
+                        },
+                        onClose: function () {
+                            showToast('Pop-up ditutup. Kamu dapat melanjutkan pembayaran kapan saja.', 'info');
+                            window.location.href = `status-pesanan.html?kode=${encodeURIComponent(order.kode_pesanan)}`;
+                        }
+                    });
+                } else if (order.snap_redirect_url) {
+                    window.location.href = order.snap_redirect_url;
+                } else {
+                    window.location.href = `status-pesanan.html?kode=${encodeURIComponent(order.kode_pesanan)}`;
+                }
+            } catch (err) {
+                console.error('Error submit donasi langsung:', err);
+                showToast(err.message || 'Gagal memproses donasi langsung.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-75');
+                submitBtn.innerHTML = `
+                    <span>Buka Pembayaran Midtrans</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                `;
+                lucide.createIcons();
+            }
         }
 
         // SINKRONISASI PEMBATASAN AKSES MENU (RBAC Menu Guard)
