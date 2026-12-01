@@ -381,7 +381,31 @@
                 submitText.textContent = 'Masuk Sekarang';
             }
         }
+
+        // Tampilkan Pop-Up Peringatan Akses Terbatas (RBAC) Bertema COMITHRIFT saat dialihkan
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const rawNotice = sessionStorage.getItem('comithrift_auth_notice');
+                if (rawNotice) {
+                    sessionStorage.removeItem('comithrift_auth_notice');
+                    const notice = JSON.parse(rawNotice);
+                    if (typeof comithriftAlert === 'function') {
+                        comithriftAlert({
+                            badge: notice.badge || 'Kontrol Akses (RBAC)',
+                            title: notice.title || 'Akses Terbatas',
+                            message: notice.message || 'Silakan masuk dengan akun yang berwenang terlebih dahulu.',
+                            confirmLabel: 'Mengerti, Masuk Sekarang',
+                            tone: 'warning'
+                        });
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memproses notifikasi akses:', err);
+            }
+        });
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
     <!-- Text to Speech / Voice Accessibility Engine -->
     <script src="../ws.js"></script>
 </body>

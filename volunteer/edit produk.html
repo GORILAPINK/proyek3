@@ -20,7 +20,11 @@
             const token = localStorage.getItem('comithrift_auth_token');
             const role = localStorage.getItem('comithrift_role');
             if (!token || (role !== 'Relawan' && role !== 'Admin')) {
-                alert('Akses Terbatas! Anda harus masuk sebagai Relawan atau Admin untuk mengakses panel ini.');
+                sessionStorage.setItem('comithrift_auth_notice', JSON.stringify({
+                    title: 'Akses Terbatas',
+                    badge: 'Kontrol Akses Relawan',
+                    message: 'Anda harus masuk sebagai Relawan atau Admin untuk mengakses halaman ubah produk.'
+                }));
                 window.location.replace('../login/login.html');
             }
         })();

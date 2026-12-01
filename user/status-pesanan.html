@@ -744,13 +744,20 @@
         }
 
         // Batalkan tagihan pending dan belanja ulang
-        function cancelAndReorder() {
+        async function cancelAndReorder() {
             const isDirectDonation = currentOrder && (!currentOrder.items || currentOrder.items.length === 0) && (Number(currentOrder.total_belanja) === 0 || !currentOrder.total_belanja);
-            const promptMsg = isDirectDonation
-                ? "Apakah kamu ingin membatalkan tagihan donasi ini dan kembali ke halaman utama?"
-                : "Apakah kamu ingin membatalkan tagihan pesanan ini dan kembali memilih produk di katalog?";
+            const confirmed = await comithriftConfirm({
+                badge: isDirectDonation ? 'Pembatalan Donasi' : 'Pembatalan Tagihan',
+                title: isDirectDonation ? 'Batalkan Tagihan Donasi?' : 'Batalkan Tagihan Pesanan?',
+                message: isDirectDonation
+                    ? 'Tagihan donasi ini akan dihapus dari daftar tunggu perangkat Anda dan Anda akan diarahkan kembali ke beranda.'
+                    : 'Tagihan pesanan ini akan dibatalkan dan Anda dapat kembali memilih produk lain di katalog.',
+                confirmLabel: 'Ya, Batalkan Tagihan',
+                cancelLabel: 'Tetap di Halaman',
+                tone: 'danger'
+            });
 
-            if (confirm(promptMsg)) {
+            if (confirmed) {
                 localStorage.removeItem('lastOrder');
                 showToast(isDirectDonation ? "Tagihan donasi telah dibatalkan." : "Tagihan pesanan telah dibatalkan.", "info");
                 setTimeout(() => {
@@ -844,6 +851,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
     <!-- Text to Speech / Voice Accessibility Engine -->
     <script src="../ws.js"></script>
 </body>

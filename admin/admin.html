@@ -22,7 +22,11 @@
             const token = localStorage.getItem('comithrift_auth_token');
             const role = localStorage.getItem('comithrift_role');
             if (!token || role !== 'Admin') {
-                alert('Akses Terbatas! Halaman ini hanya dapat diakses oleh Administrator.');
+                sessionStorage.setItem('comithrift_auth_notice', JSON.stringify({
+                    title: 'Akses Terbatas',
+                    badge: 'Kontrol Akses Admin',
+                    message: 'Halaman Dashboard Admin hanya dapat diakses oleh Administrator. Silakan masuk terlebih dahulu.'
+                }));
                 window.location.replace('../login/login.html');
             }
         })();
@@ -1190,7 +1194,16 @@
                 statusBaru === 'selesai' ? 'SELESAI' :
                 statusBaru === 'dibatalkan' ? 'DIBATALKAN (produk dilepas kembali tersedia)' : statusBaru;
 
-            if (!confirm(`Ubah status transaksi ${kodePesanan} menjadi ${labelTujuan}?`)) {
+            const isCancel = statusBaru === 'dibatalkan';
+            const confirmed = await comithriftConfirm({
+                badge: isCancel ? 'Pembatalan Transaksi' : 'Konfirmasi Status',
+                title: isCancel ? `Batalkan ${kodePesanan}?` : `Perbarui Status ${kodePesanan}?`,
+                message: `Apakah Anda yakin ingin mengubah status transaksi ${kodePesanan} menjadi ${labelTujuan}?`,
+                confirmLabel: isCancel ? 'Ya, Batalkan' : 'Ya, Perbarui Status',
+                cancelLabel: 'Kembali',
+                tone: isCancel ? 'danger' : 'primary'
+            });
+            if (!confirmed) {
                 return;
             }
 
@@ -1549,6 +1562,8 @@
             loadAllAdminData();
         });
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
     <!-- Text to Speech / Voice Accessibility Engine -->
     <script src="../ws.js"></script>
 </body>

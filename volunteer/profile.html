@@ -20,7 +20,11 @@
             const token = localStorage.getItem('comithrift_auth_token');
             const role = localStorage.getItem('comithrift_role');
             if (!token || (role !== 'Relawan' && role !== 'Admin')) {
-                alert('Akses Terbatas! Anda harus masuk sebagai Relawan atau Admin untuk mengakses panel ini.');
+                sessionStorage.setItem('comithrift_auth_notice', JSON.stringify({
+                    title: 'Akses Terbatas',
+                    badge: 'Kontrol Akses Relawan',
+                    message: 'Anda harus masuk sebagai Relawan atau Admin untuk mengakses panel katalog relawan.'
+                }));
                 window.location.replace('../login/login.html');
             }
         })();
@@ -446,8 +450,15 @@
         }
 
         // Fungsi Hapus Produk dengan konfirmasi aman
-        function deleteProduct(productId, productName) {
-            const confirmed = window.confirm(`Apakah kamu yakin ingin menghapus produk "${productName}" dari katalog?`);
+        async function deleteProduct(productId, productName) {
+            const confirmed = await comithriftConfirm({
+                badge: 'Hapus Produk Katalog',
+                title: 'Hapus Produk Ini?',
+                message: `Apakah kamu yakin ingin menghapus produk "${productName}" dari katalog? Tindakan ini akan menghilangkan produk dari daftar tampil.`,
+                confirmLabel: 'Ya, Hapus Produk',
+                cancelLabel: 'Batal',
+                tone: 'danger'
+            });
             if (!confirmed) return;
 
             const productCard = document.querySelector(`.product-card[data-id="${productId}"]`);
@@ -503,6 +514,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
     <!-- Text to Speech / Voice Accessibility Engine -->
     <script src="../ws.js"></script>
 </body>
