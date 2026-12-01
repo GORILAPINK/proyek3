@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk Sekarang — COMITHRIFT & Program Tebar Cinta</title>
+    <title>Login Panel Manajemen - COMITHRIFT & Program Tebar Cinta</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -169,9 +169,12 @@
                 <div class="w-16 h-16 bg-surfaceSoft neo-border rounded-2xl flex items-center justify-center mx-auto shadow-neo" aria-hidden="true">
                     <i data-lucide="shield-check" class="w-8 h-8 text-brandRed"></i>
                 </div>
-                <h1 id="login-heading" class="font-black text-2xl sm:text-3xl uppercase tracking-tight">Portal Akses Pengguna</h1>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-brandRed neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider">
+                    Khusus Admin & Relawan
+                </span>
+                <h1 id="login-heading" class="font-black text-2xl sm:text-3xl uppercase tracking-tight">Login Panel Manajemen</h1>
                 <p class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">
-                    Masuk untuk mengelola katalog, verifikasi pesanan, dan penyaluran program Tebar Cinta.
+                    Masuk sebagai Admin atau Relawan untuk mengelola katalog, verifikasi pesanan, dan penyaluran program Tebar Cinta.
                 </p>
             </div>
 
@@ -230,8 +233,11 @@
                 </button>
             </div>
 
-            <div class="pt-2 border-t border-slate-100">
-                <p class="text-[11px] font-bold text-slate-500 leading-normal text-center">
+            <div class="pt-3 border-t-2 border-slate-100 space-y-1.5 text-center">
+                <p class="text-[11px] font-black text-neoBlack leading-normal">
+                    Akun dikelola secara internal oleh pengelola yayasan. Pembeli dan donatur dapat langsung bertransaksi tanpa login.
+                </p>
+                <p class="text-[11px] font-bold text-slate-600 leading-normal">
                     Dilindungi verifikasi Token JWT Supabase dan Kontrol Akses Berbasis Peran (RBAC).
                 </p>
             </div>
