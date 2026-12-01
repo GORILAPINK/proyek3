@@ -75,12 +75,93 @@
             box-shadow: 1px 1px 0px 0px #0F0F11;
         }
 
-        /* High-contrast accessible focus visible */
+        /* High-contrast accessible focus visible & pointer affordances */
+        button:not(:disabled),
+        [role="button"]:not([aria-disabled="true"]),
+        a[href],
+        select:not(:disabled),
+        label:has(input[type="radio"]):not(:has(input:disabled)),
+        label:has(input[type="checkbox"]):not(:has(input:disabled)) {
+            cursor: pointer;
+        }
+
         .neo-btn:focus-visible,
         a:focus-visible,
-        button:focus-visible {
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible,
+        [tabindex="0"]:focus-visible {
             outline: 3px solid #0F0F11;
             outline-offset: 3px;
+        }
+
+        /* Responsive Table with Container Query Reflow (Modern Web Guidance) */
+        .table-wrapper {
+            overflow: auto;
+            max-inline-size: 100%;
+            container-type: inline-size;
+        }
+
+        .transparency-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+        .transparency-table thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 1;
+        }
+
+        @container (width < 600px) {
+            .transparency-table,
+            .transparency-table thead,
+            .transparency-table tbody,
+            .transparency-table tr,
+            .transparency-table th,
+            .transparency-table td {
+                display: block;
+            }
+
+            .transparency-table thead {
+                display: none;
+            }
+
+            .transparency-table tbody tr {
+                margin-block-end: 1rem;
+                border: 2px solid #0F0F11;
+                border-radius: 1rem;
+                background: #FFFFFF;
+                padding: 0.75rem 1rem;
+            }
+
+            .transparency-table tbody td,
+            .transparency-table tbody th {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 0.75rem;
+                padding: 0.45rem 0 !important;
+                border-bottom: 1px dashed #E2E8F0;
+                text-align: right;
+            }
+
+            .transparency-table tbody td:last-child {
+                border-bottom: 0;
+            }
+
+            .transparency-table tbody td::before,
+            .transparency-table tbody th::before {
+                content: attr(data-label);
+                font-weight: 900;
+                text-transform: uppercase;
+                font-size: 10px;
+                color: #475569;
+                text-align: left;
+                flex-shrink: 0;
+            }
         }
 
         /* Card and Surfaces */
@@ -289,6 +370,13 @@
                         <span>Donasi Balita</span>
                     </div>
                 </a>
+                <a href="#transparansi-section" onclick="toggleMenu()"
+                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Transparansi Donasi</span>
+                    </div>
+                </a>
                 <!-- Role-Specific Navigation Area (Dinamis: Relawan / Admin / Publik) -->
                 <div id="role-nav-container" class="space-y-2.5 pt-1"></div>
             </nav>
@@ -341,6 +429,11 @@
                             <span>Lihat Koleksi</span>
                             <i data-lucide="arrow-down" class="w-4 h-4"></i>
                         </a>
+                        <a href="#transparansi-section"
+                            class="px-5 py-3.5 bg-white text-neoBlack font-black neo-btn rounded-xl uppercase tracking-wider text-xs sm:text-sm flex items-center gap-2 min-h-[48px]">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                            <span>Transparansi Kas</span>
+                        </a>
                     </div>
                 </div>
 
@@ -366,10 +459,16 @@
                         <i data-lucide="tag" class="w-4 h-4 text-brandRed"></i>
                         Katalog Resmi
                     </p>
-                    <h2 class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-1">Katalog Pilihan</h2>
+                    <div class="flex flex-wrap items-center gap-3 mt-1">
+                        <h2 class="text-2xl sm:text-4xl font-black uppercase tracking-tight">Katalog Pilihan</h2>
+                        <span id="catalog-impact-badge"
+                            class="hidden px-3 py-1 bg-emerald-50 text-emerald-800 border-2 border-neoBlack rounded-lg text-xs font-black uppercase tracking-wider">
+                            Memuat statistik...
+                        </span>
+                    </div>
                 </div>
                 <a href="detail produk.html"
-                    class="text-xs font-black uppercase tracking-wider text-brandRed hover:underline flex items-center gap-1">
+                    class="text-xs font-black uppercase tracking-wider text-brandRed hover:underline flex items-center gap-1 min-h-[44px]">
                     <span>Lihat Semua Produk</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
@@ -425,7 +524,7 @@
                             class="text-xs font-black uppercase tracking-wider block mb-1 text-left">Masukkan Nominal
                             (Rp)</label>
                         <input type="number" id="custom-nominal-input" min="5000" step="5000" placeholder="Contoh: 75000"
-                            class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none">
+                            class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white">
                     </div>
 
                     <div class="pt-4">
@@ -434,6 +533,143 @@
                             <span>Salurkan Donasi</span>
                             <i data-lucide="heart-handshake" class="w-5 h-5"></i>
                         </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION TRANSPARANSI DONASI & DAMPAK PENJUALAN (F-10, T-13, Gambar L4.5) -->
+        <section id="transparansi-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" aria-labelledby="transparansi-heading">
+            <div class="space-y-8">
+                <!-- Header Section -->
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-4 border-neoBlack pb-4">
+                    <div>
+                        <p class="text-xs font-black uppercase tracking-wider text-slateDark flex items-center gap-1.5">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                            Laporan Terbuka Program Tebar Cinta
+                        </p>
+                        <h2 id="transparansi-heading" class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-1">
+                            Transparansi Donasi & Dampak
+                        </h2>
+                    </div>
+                    <button type="button" onclick="loadDonationTransparency()"
+                        class="self-start sm:self-auto px-4 py-2.5 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 min-h-[44px]">
+                        <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>Perbarui Data</span>
+                    </button>
+                </div>
+
+                <!-- Error Banner (Hidden by Default) -->
+                <div id="transparency-error" role="alert"
+                    class="hidden bg-red-50 neo-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-brandRed shrink-0 mt-0.5" aria-hidden="true"></i>
+                        <div class="space-y-1">
+                            <p class="font-black text-xs uppercase text-brandRed">Gagal Memuat Data Transparansi</p>
+                            <p id="transparency-error-text" class="text-xs font-bold text-slate-700">
+                                Server backend tidak dapat dihubungi. Pastikan API berjalan di http://localhost:8080.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="loadDonationTransparency()"
+                        class="px-4 py-2.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider shrink-0 min-h-[44px]">
+                        Coba Lagi
+                    </button>
+                </div>
+
+                <!-- 4 Kartu Ringkasan Real-Time (3-state responsive: 1 col -> 2 col -> 4 col) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white neo-card rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Donasi Terkumpul</span>
+                            <i data-lucide="piggy-bank" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                        </div>
+                        <p id="stat-donasi-terkumpul" class="text-2xl sm:text-3xl font-black text-brandRed">Memuat...</p>
+                        <p class="text-[11px] font-bold text-slate-600">Dari pesanan terverifikasi dan donasi langsung</p>
+                    </div>
+
+                    <div class="bg-emerald-50 neo-card rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900">Sudah Tersalurkan</span>
+                            <i data-lucide="hand-heart" class="w-4 h-4 text-emerald-800" aria-hidden="true"></i>
+                        </div>
+                        <p id="stat-donasi-tersalurkan" class="text-2xl sm:text-3xl font-black text-emerald-800">Memuat...</p>
+                        <p class="text-[11px] font-bold text-emerald-900">Dana yang telah disalurkan ke yayasan</p>
+                    </div>
+
+                    <div class="bg-amber-50 neo-card rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-amber-900">Saldo Siap Salur</span>
+                            <i data-lucide="wallet" class="w-4 h-4 text-amber-800" aria-hidden="true"></i>
+                        </div>
+                        <p id="stat-donasi-saldo" class="text-2xl sm:text-3xl font-black text-amber-800">Memuat...</p>
+                        <p class="text-[11px] font-bold text-amber-900">Kas aktif menunggu jadwal penyaluran</p>
+                    </div>
+
+                    <div class="bg-white neo-card rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Barang Thrift Terjual</span>
+                            <i data-lucide="shopping-bag" class="w-4 h-4 text-neoBlack" aria-hidden="true"></i>
+                        </div>
+                        <p id="stat-produk-terjual" class="text-2xl sm:text-3xl font-black text-neoBlack">Memuat...</p>
+                        <p class="text-[11px] font-bold text-slate-600">Pakaian layak pakai yang telah dibeli donatur</p>
+                    </div>
+                </div>
+
+                <!-- Info Yayasan & Tabel Riwayat Penyaluran (Komposisi Asimetris 4/12 + 8/12) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Info Program / Yayasan -->
+                    <aside class="lg:col-span-4 bg-white neo-card rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-2.5 border-b-2 border-slate-100 pb-3">
+                            <div class="w-9 h-9 bg-red-50 text-brandRed neo-border-sm rounded-xl flex items-center justify-center shrink-0">
+                                <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-wider text-slate-600">Yayasan Mitra</p>
+                                <h3 id="program-yayasan-name" class="font-black text-base text-neoBlack">Program Tebar Cinta</h3>
+                            </div>
+                        </div>
+                        <p id="program-yayasan-desc" class="text-xs font-bold text-slate-700 leading-relaxed">
+                            Seluruh donasi terkumpul dari transaksi dibayar atau selesai dicatat secara transparan dan disalurkan untuk pengadaan nutrisi dan kebutuhan medis balita.
+                        </p>
+                        <div class="pt-2 border-t-2 border-slate-100 text-[11px] font-bold text-slate-600 space-y-1">
+                            <p>Aturan transparansi:</p>
+                            <p>1. Hanya transaksi berstatus dibayar/selesai yang dihitung.</p>
+                            <p>2. Setiap pengeluaran kas wajib dicatat dengan nominal dan keterangan.</p>
+                        </div>
+                    </aside>
+
+                    <!-- Tabel Riwayat Penyaluran -->
+                    <div class="lg:col-span-8 bg-white neo-card rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-2 border-b-2 border-slate-100 pb-3">
+                            <h3 id="riwayat-penyaluran-heading" class="font-black text-base sm:text-lg uppercase tracking-tight">
+                                Riwayat Penyaluran Dana
+                            </h3>
+                            <span id="riwayat-count-badge" class="px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase">
+                                0 Catatan
+                            </span>
+                        </div>
+
+                        <div tabindex="0" role="region" aria-labelledby="riwayat-penyaluran-heading" class="table-wrapper">
+                            <table class="transparency-table text-left text-xs font-bold">
+                                <caption class="sr-only">Daftar riwayat penyaluran donasi Program Tebar Cinta</caption>
+                                <thead>
+                                    <tr class="bg-surfaceSoft border-b-2 border-neoBlack text-[11px] font-black uppercase text-slate-700">
+                                        <th scope="col" class="p-3">Tanggal</th>
+                                        <th scope="col" class="p-3">Keterangan Penyaluran</th>
+                                        <th scope="col" class="p-3">Dicatat Oleh</th>
+                                        <th scope="col" class="p-3 text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transparency-history-body" class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td colspan="4" class="p-6 text-center text-slate-600 font-bold">
+                                            Memuat riwayat penyaluran donasi...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -482,8 +718,8 @@
                         Nama Donatur / Samaran <span class="text-brandRed" aria-hidden="true">*</span>
                     </label>
                     <input type="text" id="donor-name" required placeholder="Contoh: Anonim / Budi Pratama"
-                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none min-h-[44px]">
-                    <p class="text-[11px] font-bold text-slate-500">Gunakan nama 'Anonim' jika kamu ingin berdonasi tanpa mencantumkan identitas asli.</p>
+                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white min-h-[44px]">
+                    <p class="text-[11px] font-bold text-slate-600">Gunakan nama 'Anonim' jika kamu ingin berdonasi tanpa mencantumkan identitas asli.</p>
                 </div>
 
                 <div class="space-y-1">
@@ -491,8 +727,8 @@
                         Nomor WhatsApp Aktif <span class="text-brandRed" aria-hidden="true">*</span>
                     </label>
                     <input type="tel" id="donor-phone" required minlength="9" placeholder="08xxxxxxxxxx"
-                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none min-h-[44px]">
-                    <p class="text-[11px] font-bold text-slate-500">Bukti struk dan kuitansi donasi akan dikirimkan ke nomor ini.</p>
+                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white min-h-[44px]">
+                    <p class="text-[11px] font-bold text-slate-600">Bukti struk dan kuitansi donasi akan dikirimkan ke nomor ini.</p>
                 </div>
 
                 <div class="space-y-1">
@@ -500,7 +736,7 @@
                         Doa atau Pesan Kebaikan (Opsional)
                     </label>
                     <textarea id="donor-note" rows="2" placeholder="Semoga berkah dan meringankan nutrisi balita prasejahtera."
-                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white focus:outline-none leading-relaxed"></textarea>
+                        class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white leading-relaxed"></textarea>
                 </div>
 
                 <div class="space-y-2 pt-2">
@@ -633,6 +869,43 @@
 
         const API_BASE_URL = "http://localhost:8080/api";
         let liveFeaturedProducts = [];
+        let liveAvailableCount = null;
+        let liveSoldCount = null;
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRupiah(amount) {
+            return `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
+        }
+
+        function formatTanggalID(isoStr) {
+            if (!isoStr) return '-';
+            const date = new Date(isoStr);
+            if (isNaN(date.getTime())) return '-';
+            return date.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function updateCatalogImpactBadge() {
+            const badge = document.getElementById('catalog-impact-badge');
+            if (!badge) return;
+            if (liveAvailableCount === null && liveSoldCount === null) return;
+            const parts = [];
+            if (liveAvailableCount !== null) parts.push(`${liveAvailableCount} Tersedia`);
+            if (liveSoldCount !== null) parts.push(`${liveSoldCount} Terjual`);
+            badge.textContent = parts.join(' | ');
+            badge.classList.remove('hidden');
+        }
 
         // Inisialisasi Badge Keranjang dari LocalStorage
         function initCartBadge() {
@@ -659,10 +932,14 @@
                 const res = await fetch(`${API_BASE_URL}/produk?status=tersedia`);
                 if (res.ok) {
                     const json = await res.json();
-                    if (json.data && Array.isArray(json.data) && json.data.length > 0) {
-                        liveFeaturedProducts = json.data.slice(0, 4); // Ambil hingga 4 produk
-                        renderFeaturedProducts(liveFeaturedProducts);
-                        return;
+                    if (json.data && Array.isArray(json.data)) {
+                        liveAvailableCount = json.data.length;
+                        updateCatalogImpactBadge();
+                        if (json.data.length > 0) {
+                            liveFeaturedProducts = json.data.slice(0, 4); // Ambil hingga 4 produk
+                            renderFeaturedProducts(liveFeaturedProducts);
+                            return;
+                        }
                     }
                 }
             } catch (err) {
@@ -761,10 +1038,126 @@
             showToast(`"${product.nama_produk}" dimasukkan ke keranjang!`, 'success');
         }
 
+        // Muat Ringkasan Transparansi Donasi & Jumlah Produk Terjual dari REST API
+        async function loadDonationTransparency() {
+            const errorBox = document.getElementById('transparency-error');
+            const errorText = document.getElementById('transparency-error-text');
+            const terkumpulEl = document.getElementById('stat-donasi-terkumpul');
+            const tersalurkanEl = document.getElementById('stat-donasi-tersalurkan');
+            const saldoEl = document.getElementById('stat-donasi-saldo');
+            const terjualEl = document.getElementById('stat-produk-terjual');
+            const yayasanNameEl = document.getElementById('program-yayasan-name');
+            const yayasanDescEl = document.getElementById('program-yayasan-desc');
+            const historyBody = document.getElementById('transparency-history-body');
+            const countBadge = document.getElementById('riwayat-count-badge');
+
+            if (errorBox) errorBox.classList.add('hidden');
+            if (historyBody) {
+                historyBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-6 text-center text-slate-600 font-bold">
+                            Memuat riwayat penyaluran donasi dari server...
+                        </td>
+                    </tr>
+                `;
+            }
+
+            try {
+                const [donasiRes, soldRes] = await Promise.all([
+                    fetch(`${API_BASE_URL}/donasi/ringkasan`),
+                    fetch(`${API_BASE_URL}/produk?status=terjual`)
+                ]);
+
+                if (!donasiRes.ok) {
+                    throw new Error(`HTTP ${donasiRes.status} saat mengambil ringkasan donasi`);
+                }
+
+                const donasiJson = await donasiRes.json();
+                const ringkasan = donasiJson.data || {};
+
+                if (terkumpulEl) terkumpulEl.textContent = formatRupiah(ringkasan.total_terkumpul);
+                if (tersalurkanEl) tersalurkanEl.textContent = formatRupiah(ringkasan.total_tersalurkan);
+                if (saldoEl) saldoEl.textContent = formatRupiah(ringkasan.saldo_donasi);
+
+                if (soldRes.ok) {
+                    const soldJson = await soldRes.json();
+                    const soldItems = Array.isArray(soldJson.data) ? soldJson.data : [];
+                    liveSoldCount = soldItems.length;
+                    if (terjualEl) terjualEl.textContent = `${liveSoldCount} Item`;
+                    updateCatalogImpactBadge();
+                } else if (terjualEl) {
+                    terjualEl.textContent = '-';
+                }
+
+                if (ringkasan.info_program) {
+                    if (yayasanNameEl && ringkasan.info_program.nama_yayasan) {
+                        yayasanNameEl.textContent = ringkasan.info_program.nama_yayasan;
+                    }
+                    if (yayasanDescEl && ringkasan.info_program.deskripsi_program) {
+                        yayasanDescEl.textContent = ringkasan.info_program.deskripsi_program;
+                    }
+                }
+
+                const riwayat = Array.isArray(ringkasan.riwayat_penyaluran) ? ringkasan.riwayat_penyaluran : [];
+                if (countBadge) countBadge.textContent = `${riwayat.length} Catatan`;
+
+                if (historyBody) {
+                    if (riwayat.length === 0) {
+                        historyBody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="p-6 text-center text-slate-600 font-bold">
+                                    Belum ada catatan penyaluran dana. Seluruh donasi terverifikasi tercatat dalam saldo program.
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        historyBody.innerHTML = riwayat.map(item => {
+                            const pencatat = (item.pencatat && item.pencatat.nama) ? item.pencatat.nama : 'Admin Program';
+                            return `
+                                <tr class="hover:bg-surfaceBg transition-colors">
+                                    <th scope="row" data-label="Tanggal" class="p-3 font-black text-neoBlack whitespace-nowrap">
+                                        ${escapeHtml(formatTanggalID(item.tanggal || item.created_at))}
+                                    </th>
+                                    <td data-label="Keterangan" class="p-3 text-slate-700 leading-relaxed">
+                                        ${escapeHtml(item.keterangan)}
+                                    </td>
+                                    <td data-label="Dicatat Oleh" class="p-3 text-slate-600 whitespace-nowrap">
+                                        ${escapeHtml(pencatat)}
+                                    </td>
+                                    <td data-label="Nominal" class="p-3 font-black text-emerald-800 whitespace-nowrap text-right">
+                                        ${formatRupiah(item.nominal)}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat data transparansi:', err);
+                if (terkumpulEl) terkumpulEl.textContent = '-';
+                if (tersalurkanEl) tersalurkanEl.textContent = '-';
+                if (saldoEl) saldoEl.textContent = '-';
+                if (terjualEl) terjualEl.textContent = '-';
+                if (errorText) errorText.textContent = `Tidak dapat terhubung ke server backend (${err.message}).`;
+                if (errorBox) errorBox.classList.remove('hidden');
+                if (historyBody) {
+                    historyBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="p-6 text-center text-brandRed font-bold">
+                                Gagal memuat riwayat penyaluran. Silakan klik tombol "Coba Lagi".
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            lucide.createIcons();
+        }
+
         // Jalankan saat load
         document.addEventListener('DOMContentLoaded', () => {
             initCartBadge();
             loadFeaturedProducts();
+            loadDonationTransparency();
         });
 
         // Add to Cart Logic Legacy Fallback

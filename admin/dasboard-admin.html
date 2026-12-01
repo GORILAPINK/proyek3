@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin — Kelola Pesanan | COMITHRIFT & Tebar Cinta</title>
+    <title>Dashboard Admin - Kelola Pesanan, Rekap & Donasi | COMITHRIFT & Tebar Cinta</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,7 +18,7 @@
 
     <!-- Client-side RBAC Route Guard: Hanya Admin yang diizinkan -->
     <script>
-        (function() {
+        (function () {
             const token = localStorage.getItem('comithrift_auth_token');
             const role = localStorage.getItem('comithrift_role');
             if (!token || role !== 'Admin') {
@@ -37,15 +37,15 @@
                         sans: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        brandRed: '#B91C1C',       // Primary Red Accent (Accessible & High Contrast)
+                        brandRed: '#B91C1C',       // Primary Red Accent (WCAG AA Pass on white)
                         brandRedDark: '#991B1B',   // Darker red for active states
                         slateDark: '#1E293B',      // Solid slate for secondary surfaces
                         neoBlack: '#0F0F11',       // Pure black for Neo-Brutalism borders & shadows
                         surfaceBg: '#FAF8F5',      // Warm paper background
                         surfaceSoft: '#F3F4F6',    // Soft grey neutral surface
-                        accentGreen: '#059669',    // Semantic Success Green
-                        accentAmber: '#D97706',    // Amber Warning
-                        accentBlue: '#2563EB',     // Blue Info
+                        accentGreen: '#047857',    // High-contrast Semantic Success Green (AA >= 5.2:1)
+                        accentAmber: '#B45309',    // High-contrast Amber Warning (AA >= 4.8:1)
+                        accentBlue: '#1D4ED8',     // High-contrast Blue Info
                         waGreen: '#15803D',        // High-contrast WhatsApp Green
                     },
                     boxShadow: {
@@ -68,6 +68,19 @@
             border: 2px solid #0F0F11;
         }
 
+        /* Pointer affordance on all enabled controls (R-39) */
+        button:not(:disabled),
+        [role="button"]:not([aria-disabled="true"]),
+        [role="tab"]:not([aria-disabled="true"]),
+        a[href],
+        select:not(:disabled) {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+        }
+
         /* Tactile Neo-Brutalist Button with Spring Curve */
         .neo-btn {
             border: 3px solid #0F0F11;
@@ -76,22 +89,24 @@
             will-change: transform, box-shadow;
         }
 
-        .neo-btn:hover {
+        .neo-btn:hover:not(:disabled) {
             transform: translate(-3px, -3px);
             box-shadow: 7px 7px 0px 0px #0F0F11;
         }
 
-        .neo-btn:active {
+        .neo-btn:active:not(:disabled) {
             transform: translate(3px, 3px);
             box-shadow: 1px 1px 0px 0px #0F0F11;
         }
 
-        /* High-contrast accessible focus visible */
+        /* High-contrast accessible focus visible (R-32, R-34) */
         .neo-btn:focus-visible,
         input:focus-visible,
+        textarea:focus-visible,
         select:focus-visible,
         a:focus-visible,
-        button:focus-visible {
+        button:focus-visible,
+        [tabindex="0"]:focus-visible {
             outline: 3px solid #0F0F11;
             outline-offset: 3px;
         }
@@ -103,15 +118,105 @@
             transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        /* Accessible Ticker Marquee with Pause support */
-        @keyframes marquee {
-            0% {
-                transform: translateX(0%);
+        /* Native <dialog> Backdrop & Scroll Containment (Modern Web Guidance) */
+        dialog.neo-dialog:modal {
+            overscroll-behavior: contain;
+            margin: auto;
+        }
+
+        dialog.neo-dialog::backdrop {
+            background: rgba(15, 15, 17, 0.78);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        /* Responsive Table with Container Query Reflow (Modern Web Guidance) */
+        .table-wrapper {
+            overflow: auto;
+            max-inline-size: 100%;
+            container-type: inline-size;
+        }
+
+        .admin-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+
+        .admin-table thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 1;
+        }
+
+        @container (width < 720px) {
+            .admin-table,
+            .admin-table thead,
+            .admin-table tbody,
+            .admin-table tr,
+            .admin-table th,
+            .admin-table td {
+                display: block;
             }
 
-            100% {
-                transform: translateX(-50%);
+            .admin-table thead {
+                display: none;
             }
+
+            .admin-table tbody tr {
+                margin: 0.75rem;
+                border: 2px solid #0F0F11;
+                border-radius: 1rem;
+                background: #FFFFFF;
+                padding: 0.75rem 1rem;
+            }
+
+            .admin-table tbody td,
+            .admin-table tbody th {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.5rem 0 !important;
+                border-bottom: 1px dashed #E2E8F0;
+                text-align: right;
+            }
+
+            .admin-table tbody td:last-child {
+                border-bottom: 0;
+                justify-content: flex-end;
+            }
+
+            .admin-table tbody td::before,
+            .admin-table tbody th::before {
+                content: attr(data-label);
+                font-weight: 900;
+                text-transform: uppercase;
+                font-size: 10px;
+                color: #475569;
+                text-align: left;
+                flex-shrink: 0;
+            }
+        }
+
+        /* Validation feedback (only after interaction) */
+        .neo-input {
+            border: 3px solid #0F0F11;
+            background-color: #FFFFFF;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .neo-input:user-invalid,
+        .neo-input[aria-invalid="true"] {
+            border-color: #B91C1C;
+            background-color: #FEF2F2;
+        }
+
+        /* Accessible Ticker Marquee with Pause support */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
         }
 
         .animate-marquee {
@@ -131,7 +236,8 @@
             }
 
             .neo-btn,
-            .neo-card {
+            .neo-card,
+            #menu-drawer {
                 transition: none !important;
                 transform: none !important;
                 animation: none !important;
@@ -151,20 +257,19 @@
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Panel Pengelolaan Pesanan & Donasi Tebar Cinta</span>
                     <span aria-hidden="true">•</span>
-                    <span>Kelola Pengemasan, Pengiriman & Konfirmasi Diterima</span>
+                    <span>Rekap Penjualan Produk & Saldo Kas Donasi Real-Time</span>
                     <span aria-hidden="true">•</span>
-                    <span>Laporan Real-Time Penyaluran Bantuan Nutrisi Balita</span>
+                    <span>Pencatatan Penyaluran Bantuan Nutrisi Balita</span>
                     <span aria-hidden="true">•</span>
                     <span>Panel Pengelolaan Pesanan & Donasi Tebar Cinta</span>
                     <span aria-hidden="true">•</span>
-                    <span>Kelola Pengemasan, Pengiriman & Konfirmasi Diterima</span>
+                    <span>Rekap Penjualan Produk & Saldo Kas Donasi Real-Time</span>
                     <span aria-hidden="true">•</span>
-                    <span>Laporan Real-Time Penyaluran Bantuan Nutrisi Balita</span>
+                    <span>Pencatatan Penyaluran Bantuan Nutrisi Balita</span>
                 </div>
             </div>
-            <!-- Pause/Resume Control (WCAG 2.2.2 Compliance) -->
             <button type="button" id="ticker-toggle-btn"
-                class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0"
+                class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0 min-h-[36px]"
                 aria-label="Jeda banner animasi">
                 <i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span id="ticker-toggle-label">Jeda</span>
@@ -175,7 +280,7 @@
     <!-- NAVBAR ADMIN -->
     <header class="sticky top-0 z-40 bg-white neo-border border-x-0 border-t-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-            <a href="admin.html" class="flex items-center gap-2.5 group" aria-label="Dashboard Admin">
+            <a href="dasboard-admin.html" class="flex items-center gap-2.5 group" aria-label="Dashboard Admin">
                 <div class="w-10 h-10 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black transition-transform group-hover:scale-105"
                     aria-hidden="true">
                     <i data-lucide="shield" class="w-5 h-5 fill-current"></i>
@@ -185,24 +290,24 @@
                 </span>
             </a>
             <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" data-tts-action="toggle"
+                    class="px-3 py-2 bg-white neo-btn rounded-xl font-black text-xs uppercase flex items-center gap-1.5 hover:bg-slate-100 transition-colors min-h-[44px]"
+                    title="Aktifkan atau Nonaktifkan Suara Pembaca" aria-label="Sakelar Suara Text to Speech">
+                    <i data-lucide="volume-2" class="w-4 h-4" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">Suara</span>
+                </button>
                 <a href="../user/dasboard.html"
                     class="px-3.5 sm:px-4 py-2 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5 min-h-[44px]"
                     aria-label="Kembali ke Toko User">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <i data-lucide="store" class="w-4 h-4" aria-hidden="true"></i>
                     <span class="hidden sm:inline">Toko</span>
-                </a>
-                <a href="packing.html"
-                    class="hidden md:flex px-3.5 sm:px-4 py-2 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider items-center gap-1.5 min-h-[44px]">
-                    <i data-lucide="package" class="w-4 h-4"></i>
-                    <span>Pengemasan</span>
                 </a>
                 <button type="button" onclick="handleLogout()"
                     class="px-3.5 sm:px-4 py-2 bg-brandRed text-white font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]"
                     aria-label="Keluar Admin">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
                     <span class="hidden sm:inline">Keluar</span>
                 </button>
-                <!-- Burger Menu Toggle Button -->
                 <button type="button" onclick="toggleMenu()"
                     class="p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
                     aria-label="Buka Menu Navigasi" aria-expanded="false" id="menu-toggle-btn">
@@ -236,44 +341,39 @@
             </div>
 
             <nav class="space-y-2.5 font-black text-sm uppercase">
-                <a href="dasboard-admin.html"
-                    class="flex items-center justify-between p-3 bg-brandRed text-white neo-border-sm rounded-xl transition-colors"
-                    aria-current="page">
+                <button type="button" onclick="switchAdminTab('pesanan'); toggleMenu();"
+                    class="w-full flex items-center justify-between p-3 bg-brandRed text-white neo-border-sm rounded-xl transition-colors text-left min-h-[44px]">
                     <div class="flex items-center gap-3">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-                        <span>Kelola Pesanan</span>
+                        <span>Pesanan & Rekap</span>
                     </div>
-                    <span
-                        class="px-2 py-0.5 bg-white text-neoBlack text-[10px] font-black rounded neo-border-sm">Aktif</span>
+                </button>
+                <button type="button" onclick="switchAdminTab('donasi'); toggleMenu();"
+                    class="w-full flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors text-left min-h-[44px]">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="hand-heart" class="w-4 h-4"></i>
+                        <span>Penyaluran Donasi</span>
+                    </div>
+                </button>
+                <a href="../volunteer/produk.html"
+                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shirt" class="w-4 h-4"></i>
+                        <span>Kelola Produk</span>
+                    </div>
                 </a>
                 <a href="packing.html"
-                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors">
+                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                     <div class="flex items-center gap-3">
                         <i data-lucide="package" class="w-4 h-4"></i>
                         <span>Status Pengemasan</span>
                     </div>
                 </a>
                 <a href="../user/dasboard.html"
-                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors">
+                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                     <div class="flex items-center gap-3">
                         <i data-lucide="store" class="w-4 h-4"></i>
                         <span>Toko COMITHRIFT</span>
-                    </div>
-                    <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-60"></i>
-                </a>
-                <a href="../user/index.html"
-                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors">
-                    <div class="flex items-center gap-3">
-                        <i data-lucide="image" class="w-4 h-4"></i>
-                        <span>Galeri Kegiatan</span>
-                    </div>
-                    <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-60"></i>
-                </a>
-                <a href="../volunteer/profile.html"
-                    class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors">
-                    <div class="flex items-center gap-3">
-                        <i data-lucide="user" class="w-4 h-4"></i>
-                        <span>Area Relawan</span>
                     </div>
                     <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-60"></i>
                 </a>
@@ -297,197 +397,394 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-8">
 
         <!-- Header Dashboard -->
-        <header class="border-b-4 border-neoBlack pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="border-b-4 border-neoBlack pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
                 <p class="text-xs font-black uppercase tracking-wider text-slateDark flex items-center gap-1.5">
-                    <i data-lucide="settings" class="w-4 h-4 text-brandRed"></i>
-                    Manajemen Pesanan
+                    <i data-lucide="shield-check" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                    Manajemen Operasional & Keuangan
                 </p>
-                <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">Daftar Pesanan Masuk</h1>
-                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">Pantau dan perbarui status pesanan dari
-                    pengemasan hingga sampai ke pembeli.</p>
+                <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">Dashboard Admin</h1>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">
+                    Kelola verifikasi pesanan, pantau barang terjual, dan catat penyaluran donasi secara real-time.
+                </p>
             </div>
 
-            <div class="bg-white neo-card rounded-2xl p-3.5 flex items-center gap-3">
-                <div class="w-10 h-10 bg-surfaceSoft neo-border rounded-xl flex items-center justify-center font-black">
-                    <i data-lucide="user-check" class="w-5 h-5 text-brandRed"></i>
-                </div>
-                <div>
-                    <p class="text-[10px] font-black uppercase text-slate-500">Akses Masuk:</p>
-                    <p class="text-xs font-black text-neoBlack">Administrator Tebar Cinta</p>
-                </div>
-            </div>
-        </header>
-
-        <!-- STATISTIK RINGKAS (KLIK KARTU UNTUK FILTER CEPAT) -->
-        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" aria-label="Statistik Pesanan">
-            <button type="button" onclick="setOrderStatusFilter('all')"
-                class="stat-card bg-white neo-card rounded-2xl p-4 space-y-1 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-neoBlack cursor-pointer group"
-                title="Tampilkan semua pesanan">
-                <div class="flex items-center justify-between">
-                    <p class="text-[10px] font-black uppercase text-slate-500">Total Pesanan</p>
-                    <i data-lucide="layers"
-                        class="w-3.5 h-3.5 text-slate-400 group-hover:text-neoBlack transition-colors"></i>
-                </div>
-                <p id="stat-total" class="text-2xl font-black text-neoBlack">3</p>
-            </button>
-            <button type="button" onclick="setOrderStatusFilter('Sedang Dikemas')"
-                class="stat-card bg-amber-50 neo-card rounded-2xl p-4 space-y-1 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accentAmber cursor-pointer group"
-                title="Filter: Sedang Dikemas">
-                <div class="flex items-center justify-between">
-                    <p class="text-[10px] font-black uppercase text-accentAmber">Sedang Dikemas</p>
-                    <i data-lucide="package"
-                        class="w-3.5 h-3.5 text-accentAmber group-hover:scale-110 transition-transform"></i>
-                </div>
-                <p id="stat-packing" class="text-2xl font-black text-accentAmber">1</p>
-            </button>
-            <button type="button" onclick="setOrderStatusFilter('Dalam Pengiriman')"
-                class="stat-card bg-blue-50 neo-card rounded-2xl p-4 space-y-1 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accentBlue cursor-pointer group"
-                title="Filter: Dalam Pengiriman">
-                <div class="flex items-center justify-between">
-                    <p class="text-[10px] font-black uppercase text-accentBlue">Dalam Pengiriman</p>
-                    <i data-lucide="truck"
-                        class="w-3.5 h-3.5 text-accentBlue group-hover:scale-110 transition-transform"></i>
-                </div>
-                <p id="stat-shipping" class="text-2xl font-black text-accentBlue">1</p>
-            </button>
-            <button type="button" onclick="setOrderStatusFilter('Pesanan Selesai')"
-                class="stat-card bg-emerald-50 neo-card rounded-2xl p-4 space-y-1 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accentGreen cursor-pointer group"
-                title="Filter: Pesanan Selesai">
-                <div class="flex items-center justify-between">
-                    <p class="text-[10px] font-black uppercase text-accentGreen">Pesanan Selesai</p>
-                    <i data-lucide="check-circle-2"
-                        class="w-3.5 h-3.5 text-accentGreen group-hover:scale-110 transition-transform"></i>
-                </div>
-                <p id="stat-received" class="text-2xl font-black text-accentGreen">1</p>
-            </button>
-        </section>
-
-        <!-- FILTER & PENCARIAN MODERN NEO-BRUTALIST -->
-        <div
-            class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 bg-white neo-card p-4 rounded-2xl">
-            <div class="relative w-full xl:w-80 shrink-0">
-                <label for="admin-search" class="sr-only">Cari pesanan</label>
-                <input type="search" id="admin-search" oninput="filterOrders()"
-                    placeholder="Cari nama, invoice, atau no HP..."
-                    class="w-full pl-10 pr-4 py-2.5 bg-surfaceSoft neo-border rounded-xl font-bold text-xs sm:text-sm focus:outline-none focus:bg-white focus:shadow-neo-sm transition-all min-h-[44px]">
-                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            </div>
-
-            <!-- Segmented Status Pills (Modern Neo-Brutalist Interactive Filter) -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none" id="status-filter-pills"
-                role="radiogroup" aria-label="Filter status pesanan">
-                <input type="hidden" id="status-filter" value="all">
-
-                <button type="button" role="radio" aria-checked="true" data-filter="all"
-                    onclick="setOrderStatusFilter('all', this)"
-                    class="status-pill active px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-neoBlack text-white shadow-neo-sm transition-all min-h-[44px] shrink-0 flex items-center gap-2">
-                    <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-                    <span>Semua Status</span>
-                    <span id="pill-count-total"
-                        class="px-2 py-0.5 rounded-md text-[10px] bg-white/20 font-black">3</span>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="loadAllAdminData()"
+                    class="px-4 py-2.5 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 min-h-[44px]">
+                    <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Sinkronkan Data</span>
                 </button>
-
-                <button type="button" role="radio" aria-checked="false" data-filter="Sedang Dikemas"
-                    onclick="setOrderStatusFilter('Sedang Dikemas', this)"
-                    class="status-pill px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-amber-100 hover:border-accentAmber transition-all min-h-[44px] shrink-0 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-accentAmber"></span>
-                    <span>Sedang Dikemas</span>
-                    <span id="pill-count-packing"
-                        class="px-2 py-0.5 rounded-md text-[10px] bg-amber-100 text-accentAmber font-black">1</span>
-                </button>
-
-                <button type="button" role="radio" aria-checked="false" data-filter="Dalam Pengiriman"
-                    onclick="setOrderStatusFilter('Dalam Pengiriman', this)"
-                    class="status-pill px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-blue-100 hover:border-accentBlue transition-all min-h-[44px] shrink-0 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-accentBlue"></span>
-                    <span>Dalam Pengiriman</span>
-                    <span id="pill-count-shipping"
-                        class="px-2 py-0.5 rounded-md text-[10px] bg-blue-100 text-accentBlue font-black">1</span>
-                </button>
-
-                <button type="button" role="radio" aria-checked="false" data-filter="Pesanan Selesai"
-                    onclick="setOrderStatusFilter('Pesanan Selesai', this)"
-                    class="status-pill px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-emerald-100 hover:border-accentGreen transition-all min-h-[44px] shrink-0 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-accentGreen"></span>
-                    <span>Pesanan Selesai</span>
-                    <span id="pill-count-received"
-                        class="px-2 py-0.5 rounded-md text-[10px] bg-emerald-100 text-accentGreen font-black">1</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- TABEL PESANAN -->
-        <div class="bg-white neo-card rounded-3xl overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr
-                            class="bg-surfaceSoft border-b-4 border-neoBlack text-[11px] font-black uppercase text-slate-700">
-                            <th class="p-4">Nomor Invoice</th>
-                            <th class="p-4">Pembeli & WhatsApp</th>
-                            <th class="p-4">Total & Donasi</th>
-                            <th class="p-4">Status Pesanan</th>
-                            <th class="p-4 text-center">Tindakan Admin</th>
-                        </tr>
-                    </thead>
-                    <tbody id="order-table-body" class="divide-y-2 divide-slate-100 text-xs font-bold">
-                        <!-- Diisi via JavaScript -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- MODAL DETAIL PESANAN -->
-    <div id="order-modal"
-        class="fixed inset-0 bg-neoBlack/80 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-200 flex items-center justify-center p-4"
-        role="dialog" aria-modal="true" aria-labelledby="modal-invoice-title">
-        <div
-            class="bg-white neo-card rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 relative max-h-[90vh] overflow-y-auto">
-            <button type="button" onclick="closeOrderModal()"
-                class="absolute top-5 right-5 p-2 bg-surfaceSoft neo-border-sm rounded-xl min-h-[36px] min-w-[36px] flex items-center justify-center"
-                aria-label="Tutup jendela rincian">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-            <div>
-                <span
-                    class="text-[10px] font-black uppercase px-2.5 py-0.5 bg-surfaceSoft neo-border-sm rounded-md text-slate-700 inline-block">Rincian
-                    Pengiriman</span>
-                <h2 id="modal-invoice-title" class="font-black text-xl uppercase tracking-tight mt-1 text-neoBlack">
-                </h2>
-            </div>
-
-            <div class="space-y-4 text-xs font-bold text-slate-700">
-                <div class="bg-surfaceSoft p-4 rounded-xl neo-border-sm space-y-2">
-                    <p class="text-[10px] font-black uppercase text-slate-500">Penerima & Alamat:</p>
-                    <p id="modal-buyer-info" class="text-sm font-black text-neoBlack"></p>
-                    <p id="modal-buyer-address" class="text-xs font-normal text-slate-600 leading-relaxed"></p>
-                </div>
-
-                <div class="bg-surfaceSoft p-4 rounded-xl neo-border-sm space-y-2">
-                    <p class="text-[10px] font-black uppercase text-slate-500">Rincian Pembayaran:</p>
-                    <div class="flex justify-between">
-                        <span>Total Transaksi</span>
-                        <span id="modal-buyer-total" class="font-black text-brandRed"></span>
+                <div class="bg-white neo-card rounded-2xl p-3 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-surfaceSoft neo-border-sm rounded-xl flex items-center justify-center font-black">
+                        <i data-lucide="user-check" class="w-5 h-5 text-brandRed" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase text-slate-600">Akses Masuk:</p>
+                        <p id="admin-display-name" class="text-xs font-black text-neoBlack">Administrator Tebar Cinta</p>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-                <button type="button" id="modal-wa-btn"
-                    class="w-full sm:w-1/2 py-3 bg-waGreen text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 min-h-[44px]">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    <span>Hubungi WA</span>
+        <!-- BANNER ERROR KONEKSI API -->
+        <div id="admin-api-error" role="alert"
+            class="hidden bg-red-50 neo-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-brandRed shrink-0 mt-0.5" aria-hidden="true"></i>
+                <div class="space-y-1">
+                    <p class="font-black text-xs uppercase text-brandRed">Gagal Mengambil Data dari Backend</p>
+                    <p id="admin-api-error-msg" class="text-xs font-bold text-slate-700"></p>
+                </div>
+            </div>
+            <button type="button" onclick="loadAllAdminData()"
+                class="px-4 py-2.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider shrink-0 min-h-[44px]">
+                Muat Ulang
+            </button>
+        </div>
+
+        <!-- REKAPITULASI PENJUALAN, PRODUK TERJUAL & DONASI (GET /api/admin/rekap - F-11, T-14) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Rekapitulasi Keuangan dan Produk">
+            <div class="bg-white neo-card rounded-2xl p-5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-black uppercase text-slate-600">Total Penjualan</p>
+                    <i data-lucide="banknote" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                </div>
+                <p id="rekap-total-penjualan" class="text-2xl font-black text-neoBlack">Memuat...</p>
+                <p id="rekap-pesanan-lunas-info" class="text-[11px] font-bold text-slate-600">Pesanan dibayar & selesai</p>
+            </div>
+
+            <div class="bg-white neo-card rounded-2xl p-5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-black uppercase text-slate-600">Produk Terjual</p>
+                    <i data-lucide="shopping-bag" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                </div>
+                <p id="rekap-produk-terjual" class="text-2xl font-black text-brandRed">Memuat...</p>
+                <p id="rekap-produk-breakdown" class="text-[11px] font-bold text-slate-600">Memuat inventaris...</p>
+            </div>
+
+            <div class="bg-white neo-card rounded-2xl p-5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-black uppercase text-slate-600">Donasi Terkumpul</p>
+                    <i data-lucide="piggy-bank" class="w-4 h-4 text-neoBlack" aria-hidden="true"></i>
+                </div>
+                <p id="rekap-donasi-terkumpul" class="text-2xl font-black text-neoBlack">Memuat...</p>
+                <p id="rekap-donasi-tersalurkan-sub" class="text-[11px] font-bold text-slate-600">Tersalurkan: -</p>
+            </div>
+
+            <div class="bg-emerald-50 neo-card rounded-2xl p-5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-black uppercase text-emerald-900">Saldo Donasi Tersedia</p>
+                    <i data-lucide="wallet" class="w-4 h-4 text-accentGreen" aria-hidden="true"></i>
+                </div>
+                <p id="rekap-donasi-saldo" class="text-2xl font-black text-accentGreen">Memuat...</p>
+                <p class="text-[11px] font-bold text-emerald-900">Maksimal batas catat penyaluran</p>
+            </div>
+        </section>
+
+        <!-- NAVIGASI TAB PANEL ADMIN (Pesanan vs Penyaluran Donasi) -->
+        <div role="tablist" aria-label="Bagian Dashboard Admin" class="flex flex-wrap gap-3 border-b-4 border-neoBlack pb-4">
+            <button type="button" role="tab" id="tab-pesanan" aria-selected="true" aria-controls="panel-pesanan"
+                onclick="switchAdminTab('pesanan')"
+                class="px-5 py-3 bg-neoBlack text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]">
+                <i data-lucide="clipboard-list" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Kelola Pesanan Masuk</span>
+            </button>
+            <button type="button" role="tab" id="tab-donasi" aria-selected="false" aria-controls="panel-donasi"
+                onclick="switchAdminTab('donasi')"
+                class="px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]">
+                <i data-lucide="hand-heart" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                <span>Penyaluran Donasi & Riwayat</span>
+            </button>
+        </div>
+
+        <!-- TAB PANEL 1: KELOLA PESANAN MASUK (GET /api/admin/pesanan, PATCH status) -->
+        <section id="panel-pesanan" role="tabpanel" aria-labelledby="tab-pesanan" class="space-y-6">
+            <!-- Kartu Ringkas Status Pesanan -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Statistik Status Pesanan">
+                <button type="button" onclick="setOrderStatusFilter('all')"
+                    class="stat-card bg-white neo-card rounded-2xl p-4 space-y-1 text-left cursor-pointer group min-h-[44px]">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-black uppercase text-slate-600">Total Pesanan</p>
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-slate-500" aria-hidden="true"></i>
+                    </div>
+                    <p id="stat-total" class="text-2xl font-black text-neoBlack">-</p>
                 </button>
-                <button type="button" onclick="closeOrderModal()"
-                    class="w-full sm:w-1/2 py-3 bg-surfaceSoft text-neoBlack neo-btn rounded-xl font-black text-xs uppercase tracking-wider min-h-[44px]">
-                    Tutup
+                <button type="button" onclick="setOrderStatusFilter('menunggu_pembayaran')"
+                    class="stat-card bg-amber-50 neo-card rounded-2xl p-4 space-y-1 text-left cursor-pointer group min-h-[44px]">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-black uppercase text-amber-900">Menunggu Bayar</p>
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-accentAmber" aria-hidden="true"></i>
+                    </div>
+                    <p id="stat-pending" class="text-2xl font-black text-accentAmber">-</p>
+                </button>
+                <button type="button" onclick="setOrderStatusFilter('dibayar')"
+                    class="stat-card bg-blue-50 neo-card rounded-2xl p-4 space-y-1 text-left cursor-pointer group min-h-[44px]">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-black uppercase text-blue-900">Sudah Dibayar</p>
+                        <i data-lucide="credit-card" class="w-3.5 h-3.5 text-accentBlue" aria-hidden="true"></i>
+                    </div>
+                    <p id="stat-paid" class="text-2xl font-black text-accentBlue">-</p>
+                </button>
+                <button type="button" onclick="setOrderStatusFilter('selesai')"
+                    class="stat-card bg-emerald-50 neo-card rounded-2xl p-4 space-y-1 text-left cursor-pointer group min-h-[44px]">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-black uppercase text-emerald-900">Pesanan Selesai</p>
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-accentGreen" aria-hidden="true"></i>
+                    </div>
+                    <p id="stat-done" class="text-2xl font-black text-accentGreen">-</p>
                 </button>
             </div>
+
+            <!-- Filter & Pencarian (<search> Semantic Landmark) -->
+            <search
+                class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 bg-white neo-card p-4 rounded-2xl">
+                <div class="relative w-full xl:w-80 shrink-0">
+                    <label for="admin-search" class="sr-only">Cari pesanan</label>
+                    <input type="search" id="admin-search" oninput="filterOrders()"
+                        placeholder="Cari nama, kode invoice, atau nomor WA..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-surfaceSoft neo-border rounded-xl font-bold text-xs sm:text-sm focus:bg-white transition-all min-h-[44px]">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"></i>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0" id="status-filter-pills"
+                    role="radiogroup" aria-label="Filter status pesanan">
+                    <input type="hidden" id="status-filter" value="all">
+
+                    <button type="button" role="radio" aria-checked="true" data-filter="all"
+                        onclick="setOrderStatusFilter('all', this)"
+                        class="status-pill active px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-neoBlack text-white shadow-neo-sm transition-all min-h-[44px] shrink-0 flex items-center gap-2">
+                        <span>Semua</span>
+                        <span id="pill-count-total" class="px-2 py-0.5 rounded-md text-[10px] bg-white/20 font-black">0</span>
+                    </button>
+
+                    <button type="button" role="radio" aria-checked="false" data-filter="menunggu_pembayaran"
+                        onclick="setOrderStatusFilter('menunggu_pembayaran', this)"
+                        class="status-pill px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-amber-100 transition-all min-h-[44px] shrink-0 flex items-center gap-2">
+                        <span>Menunggu Bayar</span>
+                        <span id="pill-count-pending" class="px-2 py-0.5 rounded-md text-[10px] bg-amber-100 text-amber-900 font-black">0</span>
+                    </button>
+
+                    <button type="button" role="radio" aria-checked="false" data-filter="dibayar"
+                        onclick="setOrderStatusFilter('dibayar', this)"
+                        class="status-pill px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-blue-100 transition-all min-h-[44px] shrink-0 flex items-center gap-2">
+                        <span>Dibayar</span>
+                        <span id="pill-count-paid" class="px-2 py-0.5 rounded-md text-[10px] bg-blue-100 text-blue-900 font-black">0</span>
+                    </button>
+
+                    <button type="button" role="radio" aria-checked="false" data-filter="selesai"
+                        onclick="setOrderStatusFilter('selesai', this)"
+                        class="status-pill px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-emerald-100 transition-all min-h-[44px] shrink-0 flex items-center gap-2">
+                        <span>Selesai</span>
+                        <span id="pill-count-done" class="px-2 py-0.5 rounded-md text-[10px] bg-emerald-100 text-emerald-900 font-black">0</span>
+                    </button>
+
+                    <button type="button" role="radio" aria-checked="false" data-filter="dibatalkan"
+                        onclick="setOrderStatusFilter('dibatalkan', this)"
+                        class="status-pill px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider neo-border-sm bg-surfaceSoft text-neoBlack hover:bg-red-100 transition-all min-h-[44px] shrink-0 flex items-center gap-2">
+                        <span>Dibatalkan</span>
+                        <span id="pill-count-cancelled" class="px-2 py-0.5 rounded-md text-[10px] bg-red-100 text-brandRed font-black">0</span>
+                    </button>
+                </div>
+            </search>
+
+            <!-- Tabel Pesanan Responsif -->
+            <div class="bg-white neo-card rounded-3xl overflow-hidden">
+                <div class="p-4 sm:p-5 border-b-2 border-slate-100 flex items-center justify-between gap-2">
+                    <h2 id="orders-table-heading" class="font-black text-base sm:text-lg uppercase tracking-tight">
+                        Daftar Pesanan & Donasi Masuk
+                    </h2>
+                    <span id="orders-showing-count" class="text-xs font-black text-slate-600 uppercase">Memuat...</span>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="orders-table-heading" class="table-wrapper">
+                    <table class="admin-table text-left text-xs font-bold">
+                        <caption class="sr-only">Tabel daftar pesanan pembelian pakaian dan donasi langsung</caption>
+                        <thead>
+                            <tr class="bg-surfaceSoft border-b-4 border-neoBlack text-[11px] font-black uppercase text-slate-700">
+                                <th scope="col" class="p-4">Kode Invoice</th>
+                                <th scope="col" class="p-4">Pembeli / Donatur</th>
+                                <th scope="col" class="p-4">Belanja & Donasi</th>
+                                <th scope="col" class="p-4">Status</th>
+                                <th scope="col" class="p-4 text-right">Tindakan Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-table-body" class="divide-y-2 divide-slate-100">
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-slate-600 font-bold">
+                                    Memuat daftar pesanan dari server...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB PANEL 2: PENYALURAN DONASI & RIWAYAT (POST /api/admin/donasi/penyaluran - F-09, P-07) -->
+        <section id="panel-donasi" role="tabpanel" aria-labelledby="tab-donasi" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Formulir Catat Penyaluran (5/12) -->
+                <div class="lg:col-span-5 bg-white neo-card rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="border-b-2 border-slate-100 pb-4 space-y-1">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border-2 border-neoBlack rounded-lg text-[10px] font-black uppercase">
+                            <i data-lucide="hand-heart" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            Catat Pengeluaran Kas
+                        </span>
+                        <h2 id="penyaluran-form-heading" class="text-xl font-black uppercase tracking-tight">
+                            Penyaluran Donasi ke Yayasan
+                        </h2>
+                        <p class="text-xs font-bold text-slate-600">
+                            Saldo tersedia saat ini: <strong id="form-saldo-tersedia" class="text-accentGreen">Rp 0</strong>
+                        </p>
+                    </div>
+
+                    <form id="penyaluran-form" aria-labelledby="penyaluran-form-heading" novalidate class="space-y-4">
+                        <div class="space-y-1">
+                            <label for="penyaluran-tanggal" class="font-black uppercase text-xs tracking-wider block">
+                                Tanggal Penyaluran <span class="text-brandRed" aria-hidden="true">*</span>
+                            </label>
+                            <input type="date" id="penyaluran-tanggal" name="tanggal" required
+                                class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm min-h-[48px]">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="penyaluran-nominal" class="font-black uppercase text-xs tracking-wider block">
+                                Nominal Disalurkan (Rp) <span class="text-brandRed" aria-hidden="true">*</span>
+                            </label>
+                            <input type="number" id="penyaluran-nominal" name="nominal" required min="1000" step="1000"
+                                inputmode="numeric" placeholder="Contoh: 100000"
+                                aria-describedby="penyaluran-nominal-help penyaluran-nominal-error"
+                                class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm min-h-[48px]">
+                            <p id="penyaluran-nominal-help" class="text-[11px] font-bold text-slate-600">
+                                Tidak boleh melebihi saldo kas donasi yang tersedia (validasi server aktif).
+                            </p>
+                            <p id="penyaluran-nominal-error" class="hidden text-xs font-black text-brandRed" role="alert"></p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="penyaluran-keterangan" class="font-black uppercase text-xs tracking-wider block">
+                                Keterangan Penyaluran <span class="text-brandRed" aria-hidden="true">*</span>
+                            </label>
+                            <textarea id="penyaluran-keterangan" name="keterangan" rows="3" required minlength="5"
+                                placeholder="Contoh: Pembelian 15 kaleng susu formula dan paket vitamin balita tahap 1"
+                                aria-describedby="penyaluran-keterangan-error"
+                                class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm leading-relaxed"></textarea>
+                            <p id="penyaluran-keterangan-error" class="hidden text-xs font-black text-brandRed" role="alert"></p>
+                        </div>
+
+                        <button type="submit" id="btn-submit-penyaluran"
+                            class="w-full py-3.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 min-h-[48px]">
+                            <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+                            <span>Simpan Catatan Penyaluran</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabel Riwayat Penyaluran (7/12) -->
+                <div class="lg:col-span-7 bg-white neo-card rounded-3xl overflow-hidden">
+                    <div class="p-5 sm:p-6 border-b-2 border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <h2 id="admin-history-heading" class="font-black text-lg uppercase tracking-tight">
+                                Riwayat Penyaluran Donasi
+                            </h2>
+                            <p class="text-xs font-bold text-slate-600">Tercatat permanen di kas Program Tebar Cinta</p>
+                        </div>
+                        <span id="admin-history-count" class="px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase">
+                            0 Catatan
+                        </span>
+                    </div>
+
+                    <div tabindex="0" role="region" aria-labelledby="admin-history-heading" class="table-wrapper">
+                        <table class="admin-table text-left text-xs font-bold">
+                            <caption class="sr-only">Riwayat pengeluaran penyaluran donasi oleh Admin</caption>
+                            <thead>
+                                <tr class="bg-surfaceSoft border-b-4 border-neoBlack text-[11px] font-black uppercase text-slate-700">
+                                    <th scope="col" class="p-4">Tanggal</th>
+                                    <th scope="col" class="p-4">Keterangan</th>
+                                    <th scope="col" class="p-4">Admin Pencatat</th>
+                                    <th scope="col" class="p-4 text-right">Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-history-body" class="divide-y divide-slate-200">
+                                <tr>
+                                    <td colspan="4" class="p-8 text-center text-slate-600 font-bold">
+                                        Memuat riwayat penyaluran...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DETAIL PESANAN MENGGUNAKAN NATIVE <dialog> (Modern Web Guidance) -->
+    <dialog id="order-modal" aria-labelledby="modal-invoice-title"
+        class="neo-dialog bg-white neo-card rounded-3xl max-w-xl w-[calc(100%-2rem)] p-6 sm:p-8 space-y-5 relative max-h-[90vh] overflow-y-auto text-neoBlack">
+        <div class="flex items-start justify-between gap-4 border-b-2 border-slate-100 pb-4">
+            <div>
+                <span id="modal-type-badge"
+                    class="text-[10px] font-black uppercase px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-md text-slate-700 inline-block">
+                    Rincian Transaksi
+                </span>
+                <h2 id="modal-invoice-title" class="font-black text-xl sm:text-2xl uppercase tracking-tight mt-1 text-neoBlack">
+                    #CMT-...
+                </h2>
+            </div>
+            <button type="button" onclick="closeOrderModal()" autofocus
+                class="p-2 bg-surfaceSoft neo-border-sm rounded-xl min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-brandRed hover:text-white transition-colors"
+                aria-label="Tutup jendela rincian">
+                <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+            </button>
         </div>
-    </div>
+
+        <div class="space-y-4 text-xs font-bold text-slate-700">
+            <div class="bg-surfaceSoft p-4 rounded-xl neo-border-sm space-y-1.5">
+                <p class="text-[10px] font-black uppercase text-slate-600">Pembeli / Donatur & Serah Terima:</p>
+                <p id="modal-buyer-info" class="text-sm font-black text-neoBlack"></p>
+                <p id="modal-delivery-method" class="text-xs font-bold text-slate-700"></p>
+                <p id="modal-order-note" class="text-xs italic text-slate-600"></p>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl neo-border-sm space-y-2">
+                <p class="text-[10px] font-black uppercase text-slate-600">Daftar Item Produk:</p>
+                <div id="modal-items-list" class="space-y-1.5 text-xs font-bold text-neoBlack"></div>
+            </div>
+
+            <div class="bg-surfaceSoft p-4 rounded-xl neo-border-sm space-y-1.5">
+                <p class="text-[10px] font-black uppercase text-slate-600">Rincian Pembayaran:</p>
+                <div class="flex justify-between">
+                    <span>Total Belanja Barang</span>
+                    <span id="modal-total-belanja" class="font-black text-neoBlack">Rp 0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Nominal Donasi</span>
+                    <span id="modal-nominal-donasi" class="font-black text-brandRed">Rp 0</span>
+                </div>
+                <div class="flex justify-between border-t border-slate-300 pt-1.5 text-sm">
+                    <span class="font-black text-neoBlack">Total Transaksi</span>
+                    <span id="modal-buyer-total" class="font-black text-brandRed">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Kontrol Transisi Status di Modal -->
+            <div id="modal-status-actions" class="space-y-2"></div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="modal-wa-btn"
+                class="w-full sm:w-1/2 py-3 bg-waGreen text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 min-h-[44px]">
+                <i data-lucide="message-circle" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Hubungi WhatsApp</span>
+            </button>
+            <button type="button" onclick="closeOrderModal()"
+                class="w-full sm:w-1/2 py-3 bg-surfaceSoft text-neoBlack neo-btn rounded-xl font-black text-xs uppercase tracking-wider min-h-[44px]">
+                Tutup
+            </button>
+        </div>
+    </dialog>
 
     <!-- FOOTER -->
     <footer
@@ -495,61 +792,276 @@
         <p>&copy; 2026 COMITHRIFT. Program Tebar Cinta Admin Panel.</p>
     </footer>
 
-    <!-- INTERACTION LOGIC & ACCESSIBILITY SCRIPTS -->
+    <!-- INTERACTION LOGIC & REST API INTEGRATION -->
     <script>
-        // Inisialisasi ikon Lucide
         lucide.createIcons();
 
-        // Data Pesanan Contoh
-        let orders = [
-            {
-                id: "TC-2026-001",
-                name: "Budi Santoso",
-                phone: "081234567890",
-                address: "Jl. Kasih Sejahtera No. 42, Jakarta Selatan",
-                total: 170000,
-                status: "Sedang Dikemas"
-            },
-            {
-                id: "TC-2026-002",
-                name: "Siti Rahmawati",
-                phone: "082198765432",
-                address: "Jl. Harmoni Indah No. 15, Bandung",
-                total: 250000,
-                status: "Dalam Pengiriman"
-            },
-            {
-                id: "TC-2026-003",
-                name: "Ahmad Fauzi",
-                phone: "085712345678",
-                address: "Komplek Tebar Kebaikan Blok C3, Surabaya",
-                total: 125000,
-                status: "Pesanan Selesai"
-            }
-        ];
-
+        const API_BASE_URL = "http://localhost:8080/api";
         const orderTableBody = document.getElementById('order-table-body');
         const toastRegion = document.getElementById('toast-region');
+        const orderModal = document.getElementById('order-modal');
 
-        function updateStats() {
+        let orders = [];
+        let saldoDonasiTersedia = 0;
+
+        function getAuthToken() {
+            return localStorage.getItem('comithrift_auth_token') || '';
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRupiah(amount) {
+            return `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
+        }
+
+        function formatTanggalID(isoStr) {
+            if (!isoStr) return '-';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '-';
+            return d.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function showAdminError(message) {
+            const box = document.getElementById('admin-api-error');
+            const msgEl = document.getElementById('admin-api-error-msg');
+            if (msgEl) msgEl.textContent = message;
+            if (box) box.classList.remove('hidden');
+        }
+
+        function hideAdminError() {
+            const box = document.getElementById('admin-api-error');
+            if (box) box.classList.add('hidden');
+        }
+
+        function getStatusConfig(status) {
+            switch (status) {
+                case 'menunggu_pembayaran':
+                    return {
+                        label: 'Menunggu Bayar',
+                        badgeClass: 'bg-amber-50 text-amber-900 border-amber-700'
+                    };
+                case 'dibayar':
+                    return {
+                        label: 'Dibayar',
+                        badgeClass: 'bg-blue-50 text-blue-900 border-blue-700'
+                    };
+                case 'selesai':
+                    return {
+                        label: 'Selesai',
+                        badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-700'
+                    };
+                case 'dibatalkan':
+                    return {
+                        label: 'Dibatalkan',
+                        badgeClass: 'bg-red-50 text-brandRed border-brandRed'
+                    };
+                default:
+                    return {
+                        label: status || '-',
+                        badgeClass: 'bg-surfaceSoft text-neoBlack border-neoBlack'
+                    };
+            }
+        }
+
+        // Switch Tabs
+        function switchAdminTab(tabName) {
+            const tabPesanan = document.getElementById('tab-pesanan');
+            const tabDonasi = document.getElementById('tab-donasi');
+            const panelPesanan = document.getElementById('panel-pesanan');
+            const panelDonasi = document.getElementById('panel-donasi');
+
+            if (tabName === 'donasi') {
+                tabPesanan.setAttribute('aria-selected', 'false');
+                tabPesanan.className = 'px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
+                tabDonasi.setAttribute('aria-selected', 'true');
+                tabDonasi.className = 'px-5 py-3 bg-neoBlack text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
+                panelPesanan.classList.add('hidden');
+                panelDonasi.classList.remove('hidden');
+                loadDonationHistory();
+            } else {
+                tabDonasi.setAttribute('aria-selected', 'false');
+                tabDonasi.className = 'px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
+                tabPesanan.setAttribute('aria-selected', 'true');
+                tabPesanan.className = 'px-5 py-3 bg-neoBlack text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
+                panelDonasi.classList.add('hidden');
+                panelPesanan.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Ambil Rekapitulasi Real-Time (GET /api/admin/rekap)
+        async function loadAdminRekap() {
+            const token = getAuthToken();
+            const res = await fetch(`${API_BASE_URL}/admin/rekap`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.status === 401 || res.status === 403) {
+                throw new Error('Sesi login tidak valid atau peran bukan Admin (401/403). Silakan masuk ulang.');
+            }
+            if (!res.ok) {
+                throw new Error(`Gagal memuat rekapitulasi (HTTP ${res.status})`);
+            }
+
+            const json = await res.json();
+            const rekap = json.data || {};
+            const pesananRekap = rekap.pesanan || {};
+            const donasiRekap = rekap.donasi || {};
+            const produkRekap = rekap.produk || {};
+
+            saldoDonasiTersedia = Number(donasiRekap.saldo_donasi || 0);
+
+            document.getElementById('rekap-total-penjualan').textContent = formatRupiah(rekap.total_penjualan);
+            document.getElementById('rekap-pesanan-lunas-info').textContent =
+                `${Number(pesananRekap.dibayar || 0) + Number(pesananRekap.selesai || 0)} transaksi terverifikasi`;
+
+            document.getElementById('rekap-produk-terjual').textContent = `${Number(produkRekap.terjual || 0)} Item`;
+            document.getElementById('rekap-produk-breakdown').textContent =
+                `${Number(produkRekap.tersedia || 0)} Tersedia • ${Number(produkRekap.dipesan || 0)} Dipesan • ${Number(produkRekap.total || 0)} Total`;
+
+            document.getElementById('rekap-donasi-terkumpul').textContent = formatRupiah(donasiRekap.total_terkumpul);
+            document.getElementById('rekap-donasi-tersalurkan-sub').textContent =
+                `Tersalurkan: ${formatRupiah(donasiRekap.total_tersalurkan)}`;
+            document.getElementById('rekap-donasi-saldo').textContent = formatRupiah(saldoDonasiTersedia);
+
+            const formSaldoEl = document.getElementById('form-saldo-tersedia');
+            if (formSaldoEl) formSaldoEl.textContent = formatRupiah(saldoDonasiTersedia);
+        }
+
+        // Ambil Daftar Pesanan Masuk (GET /api/admin/pesanan)
+        async function loadAdminOrders() {
+            const token = getAuthToken();
+            const res = await fetch(`${API_BASE_URL}/admin/pesanan`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.status === 401 || res.status === 403) {
+                throw new Error('Akses daftar pesanan ditolak (401/403). Silakan masuk sebagai Admin.');
+            }
+            if (!res.ok) {
+                throw new Error(`Gagal memuat daftar pesanan (HTTP ${res.status})`);
+            }
+
+            const json = await res.json();
+            orders = Array.isArray(json.data) ? json.data : [];
+            updateOrderStats();
+            filterOrders();
+        }
+
+        // Ambil Riwayat Penyaluran Donasi (GET /api/donasi/ringkasan)
+        async function loadDonationHistory() {
+            const body = document.getElementById('admin-history-body');
+            const badge = document.getElementById('admin-history-count');
+            if (!body) return;
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-6 text-center text-slate-600 font-bold">Memuat riwayat penyaluran donasi...</td>
+                </tr>
+            `;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/donasi/ringkasan`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                const ringkasan = json.data || {};
+                const list = Array.isArray(ringkasan.riwayat_penyaluran) ? ringkasan.riwayat_penyaluran : [];
+
+                saldoDonasiTersedia = Number(ringkasan.saldo_donasi || saldoDonasiTersedia || 0);
+                const formSaldoEl = document.getElementById('form-saldo-tersedia');
+                if (formSaldoEl) formSaldoEl.textContent = formatRupiah(saldoDonasiTersedia);
+
+                if (badge) badge.textContent = `${list.length} Catatan`;
+
+                if (list.length === 0) {
+                    body.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="p-6 text-center text-slate-600 font-bold">
+                                Belum ada catatan penyaluran donasi. Gunakan formulir di samping untuk mencatat penyaluran perdana.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                body.innerHTML = list.map(item => {
+                    const pencatat = (item.pencatat && item.pencatat.nama) ? item.pencatat.nama : 'Admin';
+                    return `
+                        <tr class="hover:bg-surfaceBg transition-colors">
+                            <th scope="row" data-label="Tanggal" class="p-4 font-black text-neoBlack whitespace-nowrap">
+                                ${escapeHtml(formatTanggalID(item.tanggal || item.created_at))}
+                            </th>
+                            <td data-label="Keterangan" class="p-4 text-slate-700 leading-relaxed">
+                                ${escapeHtml(item.keterangan)}
+                            </td>
+                            <td data-label="Admin Pencatat" class="p-4 text-slate-600 whitespace-nowrap">
+                                ${escapeHtml(pencatat)}
+                            </td>
+                            <td data-label="Nominal" class="p-4 font-black text-accentGreen whitespace-nowrap text-right">
+                                ${formatRupiah(item.nominal)}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                body.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-6 text-center text-brandRed font-bold">
+                            Gagal memuat riwayat penyaluran: ${escapeHtml(err.message)}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        async function loadAllAdminData() {
+            hideAdminError();
+            try {
+                await Promise.all([loadAdminRekap(), loadAdminOrders(), loadDonationHistory()]);
+            } catch (err) {
+                console.error(err);
+                showAdminError(err.message);
+                if (orderTableBody && orders.length === 0) {
+                    orderTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-brandRed font-bold">
+                                ${escapeHtml(err.message)}
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function updateOrderStats() {
             const total = orders.length;
-            const packing = orders.filter(o => o.status === 'Sedang Dikemas').length;
-            const shipping = orders.filter(o => o.status === 'Dalam Pengiriman').length;
-            const received = orders.filter(o => o.status === 'Pesanan Selesai').length;
+            const pending = orders.filter(o => o.status_pesanan === 'menunggu_pembayaran').length;
+            const paid = orders.filter(o => o.status_pesanan === 'dibayar').length;
+            const done = orders.filter(o => o.status_pesanan === 'selesai').length;
+            const cancelled = orders.filter(o => o.status_pesanan === 'dibatalkan').length;
 
             document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-packing').textContent = packing;
-            document.getElementById('stat-shipping').textContent = shipping;
-            document.getElementById('stat-received').textContent = received;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-paid').textContent = paid;
+            document.getElementById('stat-done').textContent = done;
 
-            const pTotal = document.getElementById('pill-count-total');
-            const pPack = document.getElementById('pill-count-packing');
-            const pShip = document.getElementById('pill-count-shipping');
-            const pRecv = document.getElementById('pill-count-received');
-            if (pTotal) pTotal.textContent = total;
-            if (pPack) pPack.textContent = packing;
-            if (pShip) pShip.textContent = shipping;
-            if (pRecv) pRecv.textContent = received;
+            document.getElementById('pill-count-total').textContent = total;
+            document.getElementById('pill-count-pending').textContent = pending;
+            document.getElementById('pill-count-paid').textContent = paid;
+            document.getElementById('pill-count-done').textContent = done;
+            document.getElementById('pill-count-cancelled').textContent = cancelled;
         }
 
         function setOrderStatusFilter(status, btnElement) {
@@ -572,131 +1084,391 @@
             filterOrders();
         }
 
-        function renderOrders(list) {
-            orderTableBody.innerHTML = '';
-            list.forEach(order => {
-                const tr = document.createElement('tr');
-                const badgeClass = order.status === 'Sedang Dikemas' ? 'bg-amber-100 text-accentAmber' :
-                    order.status === 'Dalam Pengiriman' ? 'bg-blue-100 text-accentBlue' :
-                        'bg-emerald-100 text-accentGreen';
-
-                tr.innerHTML = `
-                    <td class="p-4">
-                        <span class="font-black text-neoBlack block">${order.id}</span>
-                        <span class="text-[10px] text-slate-500 font-bold">Hari ini, 14:20 WIB</span>
-                    </td>
-                    <td class="p-4">
-                        <span class="font-black text-neoBlack block">${order.name}</span>
-                        <span class="text-[10px] text-slate-500">${order.phone}</span>
-                    </td>
-                    <td class="p-4">
-                        <span class="font-black text-brandRed block">Rp ${order.total.toLocaleString('id-ID')}</span>
-                        <span class="text-[10px] text-slate-500">Termasuk Donasi</span>
-                    </td>
-                    <td class="p-4">
-                        <span class="px-2.5 py-1 neo-border-sm rounded-lg text-[10px] font-black uppercase ${badgeClass}">
-                            ${order.status}
-                        </span>
-                    </td>
-                    <td class="p-4 text-center">
-                        <div class="flex items-center justify-center gap-2">
-                            <button type="button" onclick="openOrderModal('${order.id}')" class="px-3 py-1.5 bg-surfaceSoft neo-btn rounded-lg text-xs font-black uppercase min-h-[36px]">
-                                Rincian
-                            </button>
-                            <button type="button" onclick="advanceOrderStatus('${order.id}')" class="px-3 py-1.5 bg-brandRed text-white neo-btn rounded-lg text-xs font-black uppercase min-h-[36px]">
-                                Ubah Status
-                            </button>
-                        </div>
-                    </td>
-                `;
-                orderTableBody.appendChild(tr);
-            });
-            updateStats();
-            lucide.createIcons();
-        }
-
-        renderOrders(orders);
-
         function filterOrders() {
-            const query = document.getElementById('admin-search').value.toLowerCase().trim();
+            const query = (document.getElementById('admin-search').value || '').toLowerCase().trim();
             const statusFilter = document.getElementById('status-filter').value;
 
             const filtered = orders.filter(o => {
-                const matchQuery = o.name.toLowerCase().includes(query) || o.id.toLowerCase().includes(query) || o.phone.includes(query);
-                const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+                const kode = (o.kode_pesanan || '').toLowerCase();
+                const nama = (o.nama_pembeli || '').toLowerCase();
+                const wa = (o.kontak_whatsapp || '').toLowerCase();
+                const matchQuery = !query || nama.includes(query) || kode.includes(query) || wa.includes(query);
+                const matchStatus = statusFilter === 'all' || o.status_pesanan === statusFilter;
                 return matchQuery && matchStatus;
             });
 
             renderOrders(filtered);
         }
 
-        function advanceOrderStatus(id) {
-            const order = orders.find(o => o.id === id);
-            if (!order) return;
+        function renderOrders(list) {
+            const countEl = document.getElementById('orders-showing-count');
+            if (countEl) countEl.textContent = `${list.length} Pesanan`;
 
-            if (order.status === 'Sedang Dikemas') {
-                order.status = 'Dalam Pengiriman';
-                showToast(`Pesanan ${id} kini berstatus "Dalam Pengiriman".`, 'info');
-            } else if (order.status === 'Dalam Pengiriman') {
-                order.status = 'Pesanan Selesai';
-                showToast(`Pesanan ${id} telah diselesaikan.`, 'success');
-            } else {
-                showToast(`Pesanan ${id} sudah berstatus selesai.`, 'info');
+            if (!orderTableBody) return;
+            if (list.length === 0) {
+                orderTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-slate-600 font-bold">
+                            Tidak ada pesanan yang sesuai dengan pencarian atau filter status.
+                        </td>
+                    </tr>
+                `;
+                return;
             }
-            filterOrders();
+
+            orderTableBody.innerHTML = list.map(order => {
+                const st = getStatusConfig(order.status_pesanan);
+                const totalBelanja = Number(order.total_belanja || 0);
+                const nominalDonasi = Number(order.nominal_donasi || 0);
+                const totalBayar = totalBelanja + nominalDonasi;
+                const isDirectDonation = totalBelanja === 0 && nominalDonasi > 0;
+
+                let actionButtons = '';
+                if (order.status_pesanan === 'menunggu_pembayaran') {
+                    actionButtons = `
+                        <button type="button" onclick="updateOrderStatus(${order.id_pesanan}, 'dibayar', '${escapeHtml(order.kode_pesanan)}')"
+                            class="px-3 py-2 bg-brandRed text-white neo-btn rounded-lg text-xs font-black uppercase min-h-[44px]">
+                            Verifikasi Bayar
+                        </button>
+                    `;
+                } else if (order.status_pesanan === 'dibayar') {
+                    actionButtons = `
+                        <button type="button" onclick="updateOrderStatus(${order.id_pesanan}, 'selesai', '${escapeHtml(order.kode_pesanan)}')"
+                            class="px-3 py-2 bg-accentGreen text-white neo-btn rounded-lg text-xs font-black uppercase min-h-[44px]">
+                            Tandai Selesai
+                        </button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <span class="px-3 py-2 bg-slate-100 text-slate-600 border-2 border-slate-300 rounded-lg text-[10px] font-black uppercase">
+                            Status Final
+                        </span>
+                    `;
+                }
+
+                return `
+                    <tr class="hover:bg-surfaceBg transition-colors">
+                        <th scope="row" data-label="Kode Invoice" class="p-4 text-left">
+                            <span class="font-black text-neoBlack block">${escapeHtml(order.kode_pesanan)}</span>
+                            <span class="text-[10px] text-slate-600 font-bold block">${escapeHtml(formatTanggalID(order.tanggal || order.created_at))}</span>
+                            ${isDirectDonation ? '<span class="inline-block mt-1 px-2 py-0.5 bg-red-100 text-brandRed border border-neoBlack rounded text-[10px] font-black uppercase">Donasi Langsung</span>' : ''}
+                        </th>
+                        <td data-label="Pembeli / Donatur" class="p-4">
+                            <span class="font-black text-neoBlack block">${escapeHtml(order.nama_pembeli)}</span>
+                            <span class="text-[11px] text-slate-600 block">${escapeHtml(order.kontak_whatsapp)}</span>
+                        </td>
+                        <td data-label="Belanja & Donasi" class="p-4">
+                            <span class="font-black text-brandRed block">${formatRupiah(totalBayar)}</span>
+                            <span class="text-[10px] text-slate-600 block">
+                                ${isDirectDonation ? 'Donasi murni' : `Barang ${formatRupiah(totalBelanja)} + Donasi ${formatRupiah(nominalDonasi)}`}
+                            </span>
+                        </td>
+                        <td data-label="Status" class="p-4">
+                            <span class="inline-block px-2.5 py-1 border-2 rounded-lg text-[10px] font-black uppercase ${st.badgeClass}">
+                                ${escapeHtml(st.label)}
+                            </span>
+                        </td>
+                        <td data-label="Tindakan" class="p-4 text-right">
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                <button type="button" onclick="openOrderModal(${order.id_pesanan})"
+                                    class="px-3 py-2 bg-surfaceSoft neo-btn rounded-lg text-xs font-black uppercase min-h-[44px]">
+                                    Rincian
+                                </button>
+                                ${actionButtons}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
         }
 
-        // Modal Logic
-        const orderModal = document.getElementById('order-modal');
-        function openOrderModal(id) {
-            const order = orders.find(o => o.id === id);
-            if (!order) return;
+        // Update Status Pesanan ke Backend (PATCH /api/admin/pesanan/:id/status - F-08, P-06)
+        async function updateOrderStatus(idPesanan, statusBaru, kodePesanan) {
+            const labelTujuan = statusBaru === 'dibayar' ? 'DIBAYAR (produk menjadi terjual)' :
+                statusBaru === 'selesai' ? 'SELESAI' :
+                statusBaru === 'dibatalkan' ? 'DIBATALKAN (produk dilepas kembali tersedia)' : statusBaru;
 
-            document.getElementById('modal-invoice-title').textContent = order.id;
-            document.getElementById('modal-buyer-info').textContent = `${order.name} (${order.phone})`;
-            document.getElementById('modal-buyer-address').textContent = order.address;
-            document.getElementById('modal-buyer-total').textContent = 'Rp ' + order.total.toLocaleString('id-ID');
+            if (!confirm(`Ubah status transaksi ${kodePesanan} menjadi ${labelTujuan}?`)) {
+                return;
+            }
+
+            try {
+                const token = getAuthToken();
+                const res = await fetch(`${API_BASE_URL}/admin/pesanan/${idPesanan}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status_pesanan: statusBaru })
+                });
+
+                const json = await res.json();
+                if (!res.ok) {
+                    const errMsg = (json.error && json.error.message) || `Gagal mengubah status (HTTP ${res.status})`;
+                    throw new Error(errMsg);
+                }
+
+                showToast(`Status ${kodePesanan} berhasil diperbarui menjadi ${statusBaru}.`, 'success');
+                closeOrderModal();
+                await Promise.all([loadAdminOrders(), loadAdminRekap()]);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, 'error');
+            }
+        }
+
+        // Native <dialog> Modal Rincian Pesanan
+        function openOrderModal(idPesanan) {
+            const order = orders.find(o => o.id_pesanan === idPesanan);
+            if (!order || !orderModal) return;
+
+            const totalBelanja = Number(order.total_belanja || 0);
+            const nominalDonasi = Number(order.nominal_donasi || 0);
+            const totalBayar = totalBelanja + nominalDonasi;
+            const isDirectDonation = totalBelanja === 0 && nominalDonasi > 0;
+
+            document.getElementById('modal-type-badge').textContent = isDirectDonation ? 'Donasi Langsung' : 'Pesanan Produk & Donasi';
+            document.getElementById('modal-invoice-title').textContent = `#${order.kode_pesanan}`;
+            document.getElementById('modal-buyer-info').textContent = `${order.nama_pembeli} (${order.kontak_whatsapp})`;
+            document.getElementById('modal-delivery-method').textContent = `Metode: ${order.metode_serah_terima || '-'}`;
+            document.getElementById('modal-order-note').textContent = `Catatan/Pesan: ${order.catatan || '-'}`;
+
+            const itemsListEl = document.getElementById('modal-items-list');
+            const items = Array.isArray(order.item_pesanan) ? order.item_pesanan : [];
+            if (items.length > 0) {
+                itemsListEl.innerHTML = items.map(it => {
+                    const nama = (it.produk && it.produk.nama_produk) ? it.produk.nama_produk : `Produk #${it.id_produk}`;
+                    return `<div class="flex justify-between gap-2"><span>${escapeHtml(nama)}</span><span>${formatRupiah(it.harga_saat_pesan)}</span></div>`;
+                }).join('');
+            } else {
+                itemsListEl.innerHTML = `<p class="text-slate-600">${isDirectDonation ? 'Tidak ada barang fisik (Donasi Kasih Langsung Program Tebar Cinta)' : 'Rincian item tersimpan'}</p>`;
+            }
+
+            document.getElementById('modal-total-belanja').textContent = formatRupiah(totalBelanja);
+            document.getElementById('modal-nominal-donasi').textContent = formatRupiah(nominalDonasi);
+            document.getElementById('modal-buyer-total').textContent = formatRupiah(totalBayar);
+
+            const actionsContainer = document.getElementById('modal-status-actions');
+            if (order.status_pesanan === 'menunggu_pembayaran') {
+                actionsContainer.innerHTML = `
+                    <p class="text-[10px] font-black uppercase text-slate-600">Perbarui Status Transaksi:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick="updateOrderStatus(${order.id_pesanan}, 'dibayar', '${escapeHtml(order.kode_pesanan)}')"
+                            class="py-3 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase min-h-[44px]">
+                            Verifikasi Dibayar
+                        </button>
+                        <button type="button" onclick="updateOrderStatus(${order.id_pesanan}, 'dibatalkan', '${escapeHtml(order.kode_pesanan)}')"
+                            class="py-3 bg-white text-brandRed neo-btn rounded-xl font-black text-xs uppercase min-h-[44px]">
+                            Batalkan Transaksi
+                        </button>
+                    </div>
+                `;
+            } else if (order.status_pesanan === 'dibayar') {
+                actionsContainer.innerHTML = `
+                    <p class="text-[10px] font-black uppercase text-slate-600">Perbarui Status Transaksi:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick="updateOrderStatus(${order.id_pesanan}, 'selesai', '${escapeHtml(order.kode_pesanan)}')"
+                            class="py-3 bg-accentGreen text-white neo-btn rounded-xl font-black text-xs uppercase min-h-[44px]">
+                            Tandai Selesai
+                        </button>
+                        <button type="button" onclick="updateOrderStatus(${order.id_pesanan}, 'dibatalkan', '${escapeHtml(order.kode_pesanan)}')"
+                            class="py-3 bg-white text-brandRed neo-btn rounded-xl font-black text-xs uppercase min-h-[44px]">
+                            Batalkan Transaksi
+                        </button>
+                    </div>
+                `;
+            } else {
+                const stLabel = getStatusConfig(order.status_pesanan).label;
+                actionsContainer.innerHTML = `
+                    <p class="p-3 bg-slate-100 rounded-xl border border-slate-300 text-center text-xs font-black uppercase text-slate-600">
+                        Transaksi berstatus final: ${escapeHtml(stLabel)}
+                    </p>
+                `;
+            }
 
             const waBtn = document.getElementById('modal-wa-btn');
             waBtn.onclick = () => {
-                const text = encodeURIComponent(`Halo Kak ${order.name}, kami dari Admin Tebar Cinta COMITHRIFT ingin mengonfirmasi pesanan ${order.id}.`);
-                window.open(`https://wa.me/62${order.phone.replace(/^0/, '')}?text=${text}`, '_blank');
+                const cleanedPhone = String(order.kontak_whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+                const text = encodeURIComponent(`Halo Kak ${order.nama_pembeli}, kami dari Admin Program Tebar Cinta COMITHRIFT mengonfirmasi transaksi #${order.kode_pesanan} senilai ${formatRupiah(totalBayar)}.`);
+                window.open(`https://wa.me/${cleanedPhone}?text=${text}`, '_blank');
             };
 
-            orderModal.classList.remove('opacity-0', 'pointer-events-none');
-            orderModal.classList.add('opacity-100');
+            if (typeof orderModal.showModal === 'function') {
+                orderModal.showModal();
+            } else {
+                orderModal.setAttribute('open', '');
+            }
+            lucide.createIcons();
         }
 
         function closeOrderModal() {
-            orderModal.classList.remove('opacity-100');
-            orderModal.classList.add('opacity-0', 'pointer-events-none');
+            if (orderModal && orderModal.open) {
+                orderModal.close();
+            }
         }
 
-        // Close on ESC
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeOrderModal();
-        });
+        // Light dismiss on backdrop click for native <dialog>
+        if (orderModal) {
+            orderModal.addEventListener('click', (e) => {
+                const rect = orderModal.getBoundingClientRect();
+                const isOutside = e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+                if (isOutside) closeOrderModal();
+            });
+        }
 
-        // Logout simulation
+        // Form Penyaluran Donasi (Validasi Modern Web Guidance: blur + submit, clear on input)
+        const penyaluranForm = document.getElementById('penyaluran-form');
+        const nominalInput = document.getElementById('penyaluran-nominal');
+        const nominalError = document.getElementById('penyaluran-nominal-error');
+        const ketInput = document.getElementById('penyaluran-keterangan');
+        const ketError = document.getElementById('penyaluran-keterangan-error');
+        const tanggalInput = document.getElementById('penyaluran-tanggal');
+
+        if (tanggalInput && !tanggalInput.value) {
+            tanggalInput.value = new Date().toISOString().split('T')[0];
+        }
+
+        function validateNominalField() {
+            const val = Number(nominalInput.value || 0);
+            let msg = '';
+            if (!nominalInput.value || val <= 0) {
+                msg = 'Nominal penyaluran wajib diisi lebih dari Rp 0.';
+            } else if (val < 1000) {
+                msg = 'Nominal penyaluran minimal Rp 1.000.';
+            } else if (saldoDonasiTersedia >= 0 && val > saldoDonasiTersedia) {
+                msg = `Nominal melebihi saldo donasi tersedia (${formatRupiah(saldoDonasiTersedia)}).`;
+            }
+
+            if (msg) {
+                nominalInput.setAttribute('aria-invalid', 'true');
+                nominalError.textContent = msg;
+                nominalError.classList.remove('hidden');
+                return false;
+            }
+            nominalInput.removeAttribute('aria-invalid');
+            nominalError.textContent = '';
+            nominalError.classList.add('hidden');
+            return true;
+        }
+
+        function validateKetField() {
+            const val = (ketInput.value || '').trim();
+            if (val.length < 5) {
+                ketInput.setAttribute('aria-invalid', 'true');
+                ketError.textContent = 'Keterangan penyaluran wajib diisi minimal 5 karakter.';
+                ketError.classList.remove('hidden');
+                return false;
+            }
+            ketInput.removeAttribute('aria-invalid');
+            ketError.textContent = '';
+            ketError.classList.add('hidden');
+            return true;
+        }
+
+        if (nominalInput) {
+            nominalInput.addEventListener('blur', validateNominalField);
+            nominalInput.addEventListener('input', () => {
+                nominalInput.removeAttribute('aria-invalid');
+                nominalError.classList.add('hidden');
+            });
+        }
+
+        if (ketInput) {
+            ketInput.addEventListener('blur', validateKetField);
+            ketInput.addEventListener('input', () => {
+                ketInput.removeAttribute('aria-invalid');
+                ketError.classList.add('hidden');
+            });
+        }
+
+        if (penyaluranForm) {
+            penyaluranForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const okNominal = validateNominalField();
+                const okKet = validateKetField();
+                if (!okNominal) {
+                    nominalInput.focus();
+                    return;
+                }
+                if (!okKet) {
+                    ketInput.focus();
+                    return;
+                }
+
+                const submitBtn = document.getElementById('btn-submit-penyaluran');
+                const originalHTML = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-75');
+                submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>`;
+                lucide.createIcons();
+
+                const tanggalStr = tanggalInput.value
+                    ? new Date(`${tanggalInput.value}T09:00:00Z`).toISOString()
+                    : new Date().toISOString();
+
+                try {
+                    const token = getAuthToken();
+                    const res = await fetch(`${API_BASE_URL}/admin/donasi/penyaluran`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            nominal: Number(nominalInput.value),
+                            keterangan: ketInput.value.trim(),
+                            tanggal: tanggalStr
+                        })
+                    });
+
+                    const json = await res.json();
+                    if (!res.ok) {
+                        const errMsg = (json.error && json.error.message) || `Gagal mencatat penyaluran (HTTP ${res.status})`;
+                        throw new Error(errMsg);
+                    }
+
+                    showToast('Catatan penyaluran donasi berhasil disimpan!', 'success');
+                    penyaluranForm.reset();
+                    tanggalInput.value = new Date().toISOString().split('T')[0];
+                    await Promise.all([loadAdminRekap(), loadDonationHistory()]);
+                } catch (err) {
+                    console.error(err);
+                    showToast(err.message, 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-75');
+                    submitBtn.innerHTML = originalHTML;
+                    lucide.createIcons();
+                }
+            });
+        }
+
         function handleLogout() {
+            localStorage.removeItem('comithrift_auth_token');
+            localStorage.removeItem('comithrift_role');
+            localStorage.removeItem('comithrift_user_name');
+            localStorage.removeItem('comithrift_user_email');
             showToast('Mengeluarkan sesi administrator...', 'info');
             setTimeout(() => {
                 window.location.href = '../login/login.html';
-            }, 800);
+            }, 600);
         }
 
-        // Accessible Toast Notification
         function showToast(message, type = 'info') {
             const toast = document.createElement('div');
-            toast.className = `p-4 neo-border rounded-xl font-bold text-xs shadow-neo pointer-events-auto flex items-center justify-between gap-3 transition-all duration-200 transform translate-y-2 opacity-0 ${type === 'success' ? 'bg-accentGreen text-white' : type === 'error' ? 'bg-brandRed text-white' : 'bg-white text-neoBlack'
-                }`;
+            toast.className = `p-4 neo-border rounded-xl font-bold text-xs shadow-neo pointer-events-auto flex items-center justify-between gap-3 transition-all duration-200 transform translate-y-2 opacity-0 ${
+                type === 'success' ? 'bg-accentGreen text-white' : type === 'error' ? 'bg-brandRed text-white' : 'bg-white text-neoBlack'
+            }`;
             toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
             const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-triangle' : 'info';
             toast.innerHTML = `
                 <div class="flex items-center gap-2">
                     <i data-lucide="${iconName}" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                    <span>${message}</span>
+                    <span>${escapeHtml(message)}</span>
                 </div>
             `;
 
@@ -713,27 +1485,29 @@
             }, 3500);
         }
 
-        // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
+        // Ticker Marquee Control
         const marqueeWrapper = document.getElementById('marquee-wrapper');
         const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
         const tickerToggleLabel = document.getElementById('ticker-toggle-label');
         let isMarqueePaused = false;
 
-        tickerToggleBtn.addEventListener('click', function () {
-            isMarqueePaused = !isMarqueePaused;
-            if (isMarqueePaused) {
-                marqueeWrapper.classList.add('is-paused');
-                tickerToggleLabel.textContent = 'Putar';
-                tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
-            } else {
-                marqueeWrapper.classList.remove('is-paused');
-                tickerToggleLabel.textContent = 'Jeda';
-                tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
-            }
-            lucide.createIcons();
-        });
+        if (tickerToggleBtn && marqueeWrapper) {
+            tickerToggleBtn.addEventListener('click', function () {
+                isMarqueePaused = !isMarqueePaused;
+                if (isMarqueePaused) {
+                    marqueeWrapper.classList.add('is-paused');
+                    if (tickerToggleLabel) tickerToggleLabel.textContent = 'Putar';
+                    tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
+                    tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
+                } else {
+                    marqueeWrapper.classList.remove('is-paused');
+                    if (tickerToggleLabel) tickerToggleLabel.textContent = 'Jeda';
+                    tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
+                    tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
+                }
+                lucide.createIcons();
+            });
+        }
 
         // Drawer Menu Logic
         const menuDrawer = document.getElementById('menu-drawer');
@@ -763,9 +1537,16 @@
             }
         }
 
-        // Close drawer on ESC
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
+        });
+
+        // Init on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const adminName = localStorage.getItem('comithrift_user_name');
+            const nameEl = document.getElementById('admin-display-name');
+            if (adminName && nameEl) nameEl.textContent = adminName;
+            loadAllAdminData();
         });
     </script>
     <!-- Text to Speech / Voice Accessibility Engine -->
