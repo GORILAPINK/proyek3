@@ -287,7 +287,7 @@
                 </p>
                 <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">Keranjang Donasi</h1>
             </div>
-            <p class="text-xs sm:text-sm font-bold text-slate-600">Pastikan jumlah pesananmu sudah sesuai sebelum
+            <p class="text-xs sm:text-sm font-bold text-slate-600">Periksa kembali daftar produk pilihanmu sebelum
                 melanjutkan ke checkout.</p>
         </header>
 
@@ -464,7 +464,19 @@
             lucide.createIcons();
         }
 
-        function removeItem(id, name) {
+        async function removeItem(id, name) {
+            const confirmed = typeof comithriftConfirm === 'function'
+                ? await comithriftConfirm({
+                    badge: 'Konfirmasi Hapus',
+                    title: 'Hapus dari Keranjang?',
+                    message: `Apakah Anda yakin ingin menghapus "${name}" dari keranjang belanja?`,
+                    confirmLabel: 'Ya, Hapus',
+                    cancelLabel: 'Batal',
+                    tone: 'danger'
+                })
+                : true;
+            if (!confirmed) return;
+
             cartItems = cartItems.filter(i => i.id !== id);
             saveCart();
             renderCart();
@@ -692,6 +704,8 @@
         checkPendingOrder();
         lucide.createIcons();
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
 </body>
 
 </html>
