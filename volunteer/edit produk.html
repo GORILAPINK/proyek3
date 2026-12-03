@@ -570,6 +570,19 @@
                                 </button>
                             </div>
                         </div>
+
+                        <!-- Status Ketersediaan (F-06) -->
+                        <div class="space-y-2">
+                            <span id="p-status-label" class="font-black uppercase text-xs tracking-wider block">
+                                Status Ketersediaan <span class="text-brandRed" aria-hidden="true">*</span>
+                            </span>
+                            <input type="hidden" id="p-status" name="status" value="tersedia">
+                            <div id="status-group" role="radiogroup" aria-labelledby="p-status-label" class="grid grid-cols-3 gap-2.5">
+                                <button type="button" role="radio" aria-checked="true" data-value="tersedia" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">Tersedia</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="dipesan" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">Dipesan</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="terjual" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">Terjual</button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Unggah File Gambar / URL Foto -->
@@ -592,7 +605,7 @@
                         >
                         <input type="hidden" id="p-image" value="">
                         <p id="p-image-hint" class="text-[11px] text-slate-600 font-semibold leading-relaxed">
-                            Mendukung file JPG/PNG/WebP (maks. 5MB) atau tautan gambar langsung dari platform mana saja (klik kanan gambar → <strong>Salin Alamat Gambar</strong>).
+                            Mendukung file JPG/PNG/WebP (maks. 2MB) atau tautan gambar langsung dari platform mana saja (klik kanan gambar → <strong>Salin Alamat Gambar</strong>).
                         </p>
                         <p id="p-image-status" class="hidden text-[11px] font-extrabold flex items-center gap-1.5"></p>
                     </div>
@@ -797,9 +810,13 @@
             const catSelect = document.getElementById('p-category');
             const sizeSelect = document.getElementById('p-size');
             const condSelect = document.getElementById('p-condition');
+            const statusSelect = document.getElementById('p-status');
             if (previewCatBadge && catSelect) previewCatBadge.textContent = catSelect.value;
             if (previewMeta && sizeSelect && condSelect) {
                 previewMeta.textContent = `Ukuran: ${sizeSelect.value} • Kondisi: ${condSelect.value}`;
+            }
+            if (previewStatusBadge && statusSelect && statusSelect.value) {
+                previewStatusBadge.textContent = statusSelect.value;
             }
 
             // Memicu efek gerak lembut pada kartu pratinjau
@@ -999,6 +1016,7 @@
 
         const sizeControl = setupChoiceGroup('size-group', 'p-size', 'custom-size-wrap', 'p-size-custom');
         const conditionControl = setupChoiceGroup('condition-group', 'p-condition');
+        const statusControl = setupChoiceGroup('status-group', 'p-status');
 
         const imageStatusEl = document.getElementById('p-image-status');
         function setImageStatus(text, tone) {
@@ -1020,8 +1038,8 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            if (file.size > 5 * 1024 * 1024) {
-                showToast('Ukuran gambar terlalu besar (maksimal 5MB).', 'error');
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Ukuran gambar terlalu besar (maksimal 2MB).', 'error');
                 imageFileInput.value = '';
                 return;
             }
@@ -1254,6 +1272,7 @@
                 if (prod.kategori) setCategoryValue(prod.kategori);
                 if (prod.ukuran) sizeControl.setValue(prod.ukuran);
                 if (prod.kondisi) conditionControl.setValue(prod.kondisi);
+                if (prod.status) statusControl.setValue(prod.status.toLowerCase());
 
                 if (prod.foto) {
                     previewImg.src = prod.foto;
@@ -1330,6 +1349,7 @@
                     ukuran: document.getElementById('p-size').value,
                     kondisi: document.getElementById('p-condition').value,
                     kategori: document.getElementById('p-category').value,
+                    status: document.getElementById('p-status').value,
                     foto: fotoUrl
                 };
 

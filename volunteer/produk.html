@@ -585,7 +585,7 @@
                         >
                         <input type="hidden" id="p-image" value="">
                         <p id="p-image-hint" class="text-[11px] text-slate-600 font-semibold leading-relaxed">
-                            Mendukung file JPG/PNG/WebP (maks. 5MB) atau tautan gambar langsung dari platform mana saja (klik kanan gambar → <strong>Salin Alamat Gambar</strong>).
+                            Mendukung file JPG/PNG/WebP (maks. 2MB) atau tautan gambar langsung dari platform mana saja (klik kanan gambar → <strong>Salin Alamat Gambar</strong>).
                         </p>
                         <p id="p-image-status" class="hidden text-[11px] font-extrabold flex items-center gap-1.5"></p>
                         <div id="p-image-error" class="error-msg">
@@ -999,8 +999,8 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            if (file.size > 5 * 1024 * 1024) {
-                showToast('Ukuran gambar terlalu besar (maksimal 5MB).', 'error');
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Ukuran gambar terlalu besar (maksimal 2MB).', 'error');
                 imageFileInput.value = '';
                 return;
             }

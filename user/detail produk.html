@@ -306,6 +306,29 @@
             </div>
         </header>
 
+        <!-- FILTER KATEGORI & UKURAN (F-01, T-01) -->
+        <section aria-label="Filter Katalog Produk" class="bg-white neo-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-600 block">Filter Kategori</span>
+                    <div id="category-filter-group" role="group" aria-label="Filter berdasarkan kategori" class="flex flex-wrap gap-2">
+                        <button type="button" data-filter-cat="all" onclick="setCategoryFilter('all')" class="cat-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide min-h-[36px]" aria-pressed="true">Semua</button>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-600 block">Filter Ukuran</span>
+                    <div id="size-filter-group" role="group" aria-label="Filter berdasarkan ukuran" class="flex flex-wrap gap-2">
+                        <button type="button" data-filter-size="all" onclick="setSizeFilter('all')" class="size-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide min-h-[36px]" aria-pressed="true">Semua</button>
+                        <button type="button" data-filter-size="S" onclick="setSizeFilter('S')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">S</button>
+                        <button type="button" data-filter-size="M" onclick="setSizeFilter('M')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">M</button>
+                        <button type="button" data-filter-size="L" onclick="setSizeFilter('L')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">L</button>
+                        <button type="button" data-filter-size="XL" onclick="setSizeFilter('XL')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">XL</button>
+                        <button type="button" data-filter-size="All Size" onclick="setSizeFilter('All Size')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">All Size</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- GRID PRODUK -->
         <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <!-- Diisi secara dinamis via JavaScript -->
@@ -339,6 +362,7 @@
                 <span id="modal-product-category"
                     class="text-[10px] font-black uppercase px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-md inline-block"></span>
                 <h3 id="modal-product-title" class="font-black text-2xl uppercase tracking-tight"></h3>
+                <p id="modal-product-meta" class="text-[11px] font-black uppercase text-slate-600 tracking-wide"></p>
                 <p id="modal-product-price" class="font-black text-xl text-brandRed"></p>
                 <p id="modal-product-desc" class="text-xs font-bold text-slate-600 leading-relaxed"></p>
             </div>
@@ -362,10 +386,55 @@
     <script>
         const API_BASE_URL = "http://localhost:8080/api";
         let productsData = [];
+        let activeCategoryFilter = 'all';
+        let activeSizeFilter = 'all';
 
         const productGrid = document.getElementById('product-grid');
         const noResults = document.getElementById('no-results');
         const toastRegion = document.getElementById('toast-region');
+
+        function populateCategoryFilters(items) {
+            const group = document.getElementById('category-filter-group');
+            if (!group) return;
+            const categories = Array.from(new Set(items.map(p => (p.category || '').trim()).filter(Boolean)));
+            group.innerHTML = `<button type="button" data-filter-cat="all" onclick="setCategoryFilter('all')" class="cat-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide min-h-[36px]" aria-pressed="true">Semua</button>`;
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.filterCat = cat;
+                btn.className = 'cat-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]';
+                btn.setAttribute('aria-pressed', 'false');
+                btn.textContent = cat;
+                btn.addEventListener('click', () => setCategoryFilter(cat));
+                group.appendChild(btn);
+            });
+        }
+
+        function setCategoryFilter(cat) {
+            activeCategoryFilter = cat;
+            document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+                const active = btn.dataset.filterCat === cat;
+                btn.classList.toggle('bg-brandRed', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-surfaceSoft', !active);
+                btn.classList.toggle('text-neoBlack', !active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            filterProducts();
+        }
+
+        function setSizeFilter(size) {
+            activeSizeFilter = size;
+            document.querySelectorAll('.size-filter-btn').forEach(btn => {
+                const active = btn.dataset.filterSize === size;
+                btn.classList.toggle('bg-brandRed', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-surfaceSoft', !active);
+                btn.classList.toggle('text-neoBlack', !active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            filterProducts();
+        }
 
         // Memuat Produk Asli Langsung dari Database Backend
         async function loadProductsFromBackend() {
@@ -379,11 +448,14 @@
                             id_produk: p.id_produk,
                             name: p.nama_produk,
                             category: p.kategori || "Pakaian",
+                            size: p.ukuran || "-",
+                            condition: p.kondisi || "-",
                             price: p.harga,
                             desc: p.deskripsi || "Pakaian bekas terkurasi berkualitas untuk donasi Tebar Cinta.",
                             image: p.foto || "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600",
-                            status: p.status
+                            status: p.status || "tersedia"
                         }));
+                        populateCategoryFilters(productsData);
                         renderProducts(productsData);
                         return;
                     }
@@ -399,29 +471,39 @@
                     id_produk: 1,
                     name: "Jaket Denim Vintage Blue",
                     category: "Jaket",
+                    size: "L",
+                    condition: "Sangat Baik",
                     price: 85000,
                     desc: "Jaket denim tebal model oversize warna faded blue. Kancing lengkap dan kondisi mulus.",
-                    image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600"
+                    image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600",
+                    status: "tersedia"
                 },
                 {
                     id: 2,
                     id_produk: 2,
                     name: "Kemeja Flanel Kotak Earth Tone",
                     category: "Kemeja",
+                    size: "M",
+                    condition: "Sangat Baik",
                     price: 45000,
                     desc: "Kemeja flanel bahan katun adem, motif tartan cokelat krem cocok untuk outer.",
-                    image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=600"
+                    image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=600",
+                    status: "tersedia"
                 },
                 {
                     id: 3,
                     id_produk: 3,
                     name: "Kaos Band Vintage Hitam",
                     category: "Kaos",
+                    size: "XL",
+                    condition: "Baik",
                     price: 35000,
                     desc: "Kaos bahan combed washed black, sablon depan belakang masih sangat jelas.",
-                    image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&q=80&w=600"
+                    image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&q=80&w=600",
+                    status: "tersedia"
                 }
             ];
+            populateCategoryFilters(productsData);
             renderProducts(productsData);
         }
 
@@ -471,6 +553,7 @@
                         </div>
                         <div class="p-4 space-y-2">
                             <h2 class="font-black text-base uppercase line-clamp-1 tracking-tight cursor-pointer hover:text-brandRed" onclick="openDetailModal(${p.id})">${p.name}</h2>
+                            <p class="text-[11px] font-black uppercase text-slate-600 tracking-wide">Ukuran: ${p.size || '-'} • ${p.condition || '-'}</p>
                             <p class="text-xs font-bold text-slate-500 line-clamp-2 leading-relaxed">${p.desc}</p>
                             <p class="font-black text-sm text-brandRed">Rp ${p.price.toLocaleString('id-ID')}</p>
                         </div>
@@ -492,14 +575,20 @@
             if (productsData.length > 0) filterProducts();
         });
 
-        // Filter Products
+        // Filter Products (Teks + Kategori + Ukuran)
         function filterProducts() {
             const query = document.getElementById('search-input').value.toLowerCase().trim();
-            const filtered = productsData.filter(p =>
-                p.name.toLowerCase().includes(query) ||
-                p.category.toLowerCase().includes(query) ||
-                p.desc.toLowerCase().includes(query)
-            );
+            const filtered = productsData.filter(p => {
+                const matchQuery = !query ||
+                    p.name.toLowerCase().includes(query) ||
+                    p.category.toLowerCase().includes(query) ||
+                    p.desc.toLowerCase().includes(query);
+                const matchCat = activeCategoryFilter === 'all' ||
+                    (p.category || '').toLowerCase() === activeCategoryFilter.toLowerCase();
+                const matchSize = activeSizeFilter === 'all' ||
+                    (p.size || '').toLowerCase() === activeSizeFilter.toLowerCase();
+                return matchQuery && matchCat && matchSize;
+            });
             renderProducts(filtered);
         }
 
@@ -512,6 +601,8 @@
             document.getElementById('modal-product-img').alt = product.name;
             document.getElementById('modal-product-category').textContent = product.category;
             document.getElementById('modal-product-title').textContent = product.name;
+            const metaEl = document.getElementById('modal-product-meta');
+            if (metaEl) metaEl.textContent = `Ukuran: ${product.size || '-'} • Kondisi: ${product.condition || '-'} • Status: ${(product.status || 'tersedia').toUpperCase()}`;
             document.getElementById('modal-product-price').textContent = 'Rp ' + product.price.toLocaleString('id-ID');
             document.getElementById('modal-product-desc').textContent = product.desc;
 
