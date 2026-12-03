@@ -325,9 +325,9 @@
                     localStorage.setItem('comithrift_auth_token', tokens.token_relawan);
                     localStorage.setItem('comithrift_role', 'Relawan');
                     localStorage.setItem('comithrift_user_name', 'Relawan Tebar Cinta');
-                    showToast('Login berhasil sebagai Relawan! Mengalihkan ke panel produk...', 'success');
+                    showToast('Login berhasil sebagai Relawan! Mengalihkan ke katalog relawan...', 'success');
                     setTimeout(() => {
-                        window.location.href = '../volunteer/produk.html';
+                        window.location.href = '../volunteer/profile.html';
                     }, 800);
                 } else if (role === 'Admin') {
                     localStorage.setItem('comithrift_auth_token', tokens.token_admin);
@@ -369,7 +369,7 @@
                 const isAdmin = email.includes('admin');
                 const role = isAdmin ? 'Admin' : 'Relawan';
                 const token = isAdmin ? tokens.token_admin : tokens.token_relawan;
-                const redirectUrl = isAdmin ? '../admin/dasboard-admin.html' : '../volunteer/produk.html';
+                const redirectUrl = isAdmin ? '../admin/dasboard-admin.html' : '../volunteer/profile.html';
 
                 localStorage.setItem('comithrift_auth_token', token);
                 localStorage.setItem('comithrift_role', role);
