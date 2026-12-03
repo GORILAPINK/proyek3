@@ -381,6 +381,35 @@
             </p>
         </header>
 
+        <!-- BANNER STATUS OFFLINE -->
+        <div id="offline-banner" class="hidden bg-amber-100 neo-card rounded-2xl p-4 flex items-center gap-3" role="status" aria-live="polite">
+            <i data-lucide="wifi-off" class="w-5 h-5 text-amber-900 shrink-0" aria-hidden="true"></i>
+            <p class="text-xs sm:text-sm font-bold text-amber-950">
+                Koneksi internet terputus. Isian formulir Anda tetap disimpan otomatis sebagai draf lokal dan dapat dikirim kembali setelah koneksi pulih.
+            </p>
+        </div>
+
+        <!-- BANNER PEMULIHAN DRAF -->
+        <div id="draft-recovery-banner" class="hidden bg-white neo-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="region" aria-label="Pemulihan Draf Formulir">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-amber-100 neo-border-sm rounded-xl flex items-center justify-center shrink-0">
+                    <i data-lucide="history" class="w-4 h-4 text-amber-900" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <p class="font-black text-xs sm:text-sm uppercase tracking-tight">Draf Tersimpan Ditemukan</p>
+                    <p id="draft-recovery-meta" class="text-xs font-bold text-slate-600">Anda memiliki isian produk yang belum sempat dipublikasikan.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="discard-draft-btn" class="px-3.5 py-2 bg-surfaceSoft text-neoBlack neo-btn rounded-xl text-xs font-black uppercase tracking-wider min-h-[40px]">
+                    Abaikan
+                </button>
+                <button type="button" id="restore-draft-btn" class="px-3.5 py-2 bg-brandRed text-white neo-btn rounded-xl text-xs font-black uppercase tracking-wider min-h-[40px]">
+                    Pulihkan Draf
+                </button>
+            </div>
+        </div>
+
         <!-- FORMULIR INPUT & PRATINJAU LANGSUNG -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -1185,6 +1214,12 @@
                 return;
             }
 
+            if (!navigator.onLine) {
+                saveDraft();
+                showToast('Anda sedang offline. Isian tersimpan sebagai draf lokal — coba lagi saat koneksi pulih.', 'error');
+                return;
+            }
+
             const token = localStorage.getItem('comithrift_auth_token');
             if (!token) {
                 showToast('Sesi login tidak ditemukan. Silakan masuk ulang.', 'error');
@@ -1225,6 +1260,9 @@
                 const data = await res.json().catch(() => ({}));
 
                 if (res.status === 201 || res.ok) {
+                    isSubmittingSuccess = true;
+                    isFormDirty = false;
+                    clearDraft();
                     showToast(`Sukses! "${payload.nama_produk}" berhasil ditambahkan ke database!`, 'success');
                     form.reset();
                     setCategoryValue('Kaos');
@@ -1247,7 +1285,8 @@
                 }
             } catch (err) {
                 console.error(err);
-                showToast(`Koneksi error: ${err.message}. Pastikan backend berjalan di port 8080.`, 'error');
+                saveDraft();
+                showToast(`Koneksi error: ${err.message}. Draf lokal tetap diamankan.`, 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-75');
@@ -1256,6 +1295,160 @@
                     <span>Publikasikan Produk</span>
                 `;
                 lucide.createIcons();
+            }
+        });
+
+        // Unsaved Changes Guard + Auto-Save Draft & Offline Recovery
+        const DRAFT_KEY = 'comithrift_draft_produk_new';
+        let isFormDirty = false;
+        let isSubmittingSuccess = false;
+        let draftTimer = null;
+
+        const offlineBanner = document.getElementById('offline-banner');
+        const draftBanner = document.getElementById('draft-recovery-banner');
+        const draftMeta = document.getElementById('draft-recovery-meta');
+        const restoreDraftBtn = document.getElementById('restore-draft-btn');
+        const discardDraftBtn = document.getElementById('discard-draft-btn');
+
+        function saveDraft() {
+            try {
+                const fotoVal = imageHiddenInput.value.trim();
+                const safeFoto = fotoVal && (fotoVal.startsWith('http') || fotoVal.length < 200000) ? fotoVal : '';
+                const draft = {
+                    nama_produk: nameInput.value,
+                    harga: priceInput.value,
+                    deskripsi: descInput.value,
+                    kategori: categoryInput.value,
+                    kategori_custom: customCategoryInput ? customCategoryInput.value : '',
+                    ukuran: document.getElementById('p-size').value,
+                    ukuran_custom: document.getElementById('p-size-custom') ? document.getElementById('p-size-custom').value : '',
+                    kondisi: document.getElementById('p-condition').value,
+                    foto_url: safeFoto,
+                    saved_at: Date.now()
+                };
+                const hasContent = Boolean(
+                    draft.nama_produk.trim() ||
+                    draft.harga.trim() ||
+                    draft.deskripsi.trim() ||
+                    draft.foto_url
+                );
+                if (hasContent) {
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+                }
+            } catch (_) {}
+        }
+
+        function clearDraft() {
+            try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+            if (draftBanner) draftBanner.classList.add('hidden');
+        }
+
+        function markDirtyAndQueueDraft() {
+            if (isSubmittingSuccess) return;
+            isFormDirty = true;
+            clearTimeout(draftTimer);
+            draftTimer = setTimeout(saveDraft, 350);
+        }
+
+        form.addEventListener('input', markDirtyAndQueueDraft);
+        form.addEventListener('change', markDirtyAndQueueDraft);
+        form.addEventListener('click', (e) => {
+            if (e.target.closest('[role="radio"], [role="option"]')) {
+                markDirtyAndQueueDraft();
+            }
+        });
+
+        function syncOnlineStatus() {
+            if (!offlineBanner) return;
+            offlineBanner.classList.toggle('hidden', navigator.onLine);
+        }
+        window.addEventListener('offline', () => {
+            saveDraft();
+            syncOnlineStatus();
+            showToast('Koneksi terputus. Draf formulir disimpan lokal.', 'error');
+        });
+        window.addEventListener('online', () => {
+            syncOnlineStatus();
+            showToast('Koneksi internet kembali terhubung.', 'success');
+        });
+        syncOnlineStatus();
+
+        (function checkExistingDraft() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) return;
+                const draft = JSON.parse(raw);
+                if (!draft || (!draft.nama_produk && !draft.harga && !draft.deskripsi && !draft.foto_url)) return;
+                if (draftMeta && draft.saved_at) {
+                    const waktu = new Date(draft.saved_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    draftMeta.textContent = `Draf tersimpan otomatis pukul ${waktu}. Ingin memulihkan isian terakhir Anda?`;
+                }
+                if (draftBanner) draftBanner.classList.remove('hidden');
+
+                restoreDraftBtn?.addEventListener('click', () => {
+                    nameInput.value = draft.nama_produk || '';
+                    priceInput.value = draft.harga || '';
+                    descInput.value = draft.deskripsi || '';
+                    if (draft.kategori_custom && customCategoryInput) {
+                        setCategoryValue('Lainnya');
+                        customCategoryInput.value = draft.kategori_custom;
+                        categoryInput.value = draft.kategori_custom;
+                    } else if (draft.kategori) {
+                        setCategoryValue(draft.kategori);
+                    }
+                    if (draft.ukuran) sizeControl.setValue(draft.ukuran);
+                    if (draft.kondisi) conditionControl.setValue(draft.kondisi);
+                    if (draft.foto_url) {
+                        imageHiddenInput.value = draft.foto_url;
+                        previewImg.src = draft.foto_url;
+                        if (imageUrlInput && /^https?:\/\//i.test(draft.foto_url)) {
+                            imageUrlInput.value = draft.foto_url;
+                        }
+                    }
+                    isFormDirty = true;
+                    updatePreview();
+                    draftBanner.classList.add('hidden');
+                    showToast('Draf formulir berhasil dipulihkan.', 'success');
+                });
+
+                discardDraftBtn?.addEventListener('click', () => {
+                    clearDraft();
+                    showToast('Draf lokal dihapus.', 'info');
+                });
+            } catch (_) {}
+        })();
+
+        document.addEventListener('click', async (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || link.target === '_blank') return;
+            if (!isFormDirty || isSubmittingSuccess) return;
+
+            e.preventDefault();
+            saveDraft();
+            const confirmed = typeof comithriftConfirm === 'function'
+                ? await comithriftConfirm({
+                    badge: 'Perubahan Belum Disimpan',
+                    title: 'Tinggalkan Halaman Ini?',
+                    message: 'Anda memiliki isian produk yang belum dipublikasikan. Jika keluar sekarang, data tidak akan terkirim ke katalog.',
+                    confirmLabel: 'Ya, Tinggalkan',
+                    cancelLabel: 'Tetap di Halaman',
+                    tone: 'warning'
+                })
+                : true;
+
+            if (confirmed) {
+                isFormDirty = false;
+                window.location.href = link.href;
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (isFormDirty && !isSubmittingSuccess) {
+                saveDraft();
+                e.preventDefault();
+                e.returnValue = '';
             }
         });
 
@@ -1292,6 +1485,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
 </body>
 </html>
 
