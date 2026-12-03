@@ -177,11 +177,12 @@
         }
 
         /* Modern Form Validation: :user-invalid deferred error states */
-        .neo-input:user-invalid {
+        :is(.neo-input:user-invalid, .neo-input.user-invalid-fallback) {
             border-color: #DC2626;
             background-color: #FEF2F2;
         }
-        .neo-input:user-invalid + .error-msg {
+        :is(.neo-input:user-invalid, .neo-input.user-invalid-fallback) + .error-msg,
+        .space-y-1\.5:has(:is(.neo-input:user-invalid, .neo-input.user-invalid-fallback)) > .error-msg {
             display: flex;
         }
         .error-msg {
@@ -192,6 +193,17 @@
             margin-top: 0.35rem;
             align-items: center;
             gap: 0.35rem;
+        }
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
         }
 
         /* Card and Surfaces */
@@ -363,10 +375,10 @@
         </div>
 
         <div class="border-t-2 border-slate-100 pt-4">
-            <a href="../login/login.html" class="w-full py-3 bg-surfaceSoft neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
+            <button type="button" onclick="handleLogout()" class="w-full py-3 bg-surfaceSoft neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
                 <span>Keluar Akun</span>
-            </a>
+            </button>
         </div>
     </aside>
 
@@ -391,6 +403,17 @@
                 Perbarui informasi karya atau barang yang kamu tawarkan.
             </p>
         </header>
+
+        <!-- STATUS BANNER (Loading / Error) -->
+        <div id="edit-status-banner" class="bg-white neo-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="status" aria-live="polite">
+            <div class="flex items-center gap-3">
+                <i id="edit-status-icon" data-lucide="loader-2" class="w-5 h-5 text-brandRed animate-spin shrink-0" aria-hidden="true"></i>
+                <p id="edit-status-text" class="text-xs sm:text-sm font-bold text-slate-700">Memuat data produk dari server...</p>
+            </div>
+            <a href="profile.html" id="edit-status-back" class="hidden px-4 py-2 bg-surfaceSoft text-neoBlack neo-btn rounded-xl text-xs font-black uppercase tracking-wider shrink-0">
+                Kembali ke Katalog
+            </a>
+        </div>
 
         <!-- FORMULIR EDIT & PRATINJAU LANGSUNG -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -420,13 +443,12 @@
                             minlength="3"
                             maxlength="80"
                             autocomplete="off"
-                            value="Hoodie Neo-Brutalism Pink" 
+                            placeholder="Memuat nama produk..."
                             class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm"
-                            aria-describedby="p-name-error"
                             data-error="p-name-error"
                         >
                         <div id="p-name-error" class="error-msg">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                            <span role="img" aria-label="Error">!</span>
                             <span>Nama produk wajib diisi (minimal 3 karakter).</span>
                         </div>
                     </div>
@@ -446,14 +468,13 @@
                                 min="1000" 
                                 step="1000"
                                 inputmode="numeric"
-                                value="250000" 
+                                placeholder="0"
                                 class="neo-input w-full pl-12 pr-4 py-3 rounded-xl font-bold text-sm"
-                                aria-describedby="p-price-error"
                                 data-error="p-price-error"
                             >
                         </div>
                         <div id="p-price-error" class="error-msg">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                            <span role="img" aria-label="Error">!</span>
                             <span>Masukkan harga minimal Rp 1.000.</span>
                         </div>
                     </div>
@@ -515,8 +536,8 @@
                             placeholder="Atau tempel tautan foto baru..."
                             class="neo-input w-full px-4 py-2.5 rounded-xl font-bold text-xs"
                         >
-                        <input type="hidden" id="p-image" value="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600">
-                        <p id="p-image-hint" class="text-[11px] text-slate-500 font-semibold">Format JPG, PNG, atau WebP.</p>
+                        <input type="hidden" id="p-image" value="">
+                        <p id="p-image-hint" class="text-[11px] text-slate-600 font-semibold">Format JPG, PNG, atau WebP (maks. 5MB).</p>
                     </div>
 
                     <!-- Deskripsi Lengkap -->
@@ -530,12 +551,12 @@
                             rows="4" 
                             required 
                             minlength="10"
+                            placeholder="Memuat deskripsi produk..."
                             class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm leading-relaxed"
-                            aria-describedby="p-desc-error"
                             data-error="p-desc-error"
-                        >Hoodie katun fleece tebal dengan cetakan desain neo-brutalism eksklusif.</textarea>
+                        ></textarea>
                         <div id="p-desc-error" class="error-msg">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                            <span role="img" aria-label="Error">!</span>
                             <span>Deskripsi produk wajib diisi (minimal 10 karakter).</span>
                         </div>
                     </div>
@@ -573,32 +594,38 @@
                             <div class="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden neo-border border-t-0 border-x-0">
                                 <img 
                                     id="preview-img" 
-                                    src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600" 
-                                    alt="Pratinjau Produk Hoodie Neo-Brutalism Pink" 
+                                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 450'%3E%3Crect width='600' height='450' fill='%23F3F4F6'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-family='sans-serif' font-weight='bold' font-size='20'%3EMemuat Foto Produk...%3C/text%3E%3C/svg%3E" 
+                                    alt="Pratinjau Gambar Produk" 
                                     width="600" 
                                     height="450" 
                                     loading="eager"
                                     fetchpriority="high"
-                                    class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                                    class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 bg-slate-100"
                                 >
+                                <span id="preview-category-badge" class="absolute top-2.5 left-2.5 bg-surfaceSoft text-neoBlack text-[10px] font-black px-2 py-0.5 neo-border-sm rounded-md uppercase">
+                                    Streetwear
+                                </span>
                             </div>
                             <div class="p-4 sm:p-5 space-y-3">
                                 <h3 id="preview-name" class="font-black text-base sm:text-lg uppercase line-clamp-1 tracking-tight">
-                                    Hoodie Neo-Brutalism Pink
+                                    Memuat Produk...
                                 </h3>
+                                <p id="preview-meta" class="text-[11px] font-black uppercase text-slate-600 tracking-wide">
+                                    Ukuran: - • Kondisi: -
+                                </p>
                                 <p id="preview-desc" class="text-xs font-bold text-slate-600 line-clamp-2 leading-relaxed">
-                                    Hoodie katun fleece tebal dengan cetakan desain neo-brutalism eksklusif.
+                                    Memuat deskripsi produk dari database...
                                 </p>
                                 
                                 <div class="pt-3 border-t-2 border-slate-100 flex items-center justify-between">
                                     <div>
                                         <span class="text-[10px] font-black uppercase text-slate-400 block tracking-wider">Harga Jual</span>
                                         <span id="preview-price" class="font-black text-base sm:text-lg text-brandRed">
-                                            Rp 250.000
+                                            Rp 0
                                         </span>
                                     </div>
-                                    <span class="px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase text-slate-700">
-                                        Siap Jual
+                                    <span id="preview-status-badge" class="px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase text-slate-700">
+                                        Tersedia
                                     </span>
                                 </div>
                             </div>
@@ -629,20 +656,57 @@
         // Inisialisasi ikon Lucide
         lucide.createIcons();
 
+        const DEFAULT_PREVIEW_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 450'%3E%3Crect width='600' height='450' fill='%23F3F4F6'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-family='sans-serif' font-weight='bold' font-size='20'%3EFoto Tidak Tersedia%3C/text%3E%3C/svg%3E";
+
         // Elemen Input & Pratinjau
         const form = document.getElementById('edit-product-form');
         const nameInput = document.getElementById('p-name');
         const priceInput = document.getElementById('p-price');
         const descInput = document.getElementById('p-desc');
         const imageFileInput = document.getElementById('p-image-file');
+        const imageUrlInput = document.getElementById('p-image-url');
         const imageHiddenInput = document.getElementById('p-image');
+        const submitBtn = document.getElementById('submit-btn');
+
+        const statusBanner = document.getElementById('edit-status-banner');
+        const statusIcon = document.getElementById('edit-status-icon');
+        const statusText = document.getElementById('edit-status-text');
+        const statusBackLink = document.getElementById('edit-status-back');
 
         const previewName = document.getElementById('preview-name');
+        const previewMeta = document.getElementById('preview-meta');
         const previewPrice = document.getElementById('preview-price');
         const previewDesc = document.getElementById('preview-desc');
         const previewImg = document.getElementById('preview-img');
+        const previewCatBadge = document.getElementById('preview-category-badge');
+        const previewStatusBadge = document.getElementById('preview-status-badge');
         const previewContainer = document.getElementById('preview-card-container');
         const toastRegion = document.getElementById('toast-region');
+
+        previewImg.onerror = function() {
+            this.onerror = null;
+            this.src = DEFAULT_PREVIEW_SVG;
+        };
+
+        function handleLogout() {
+            localStorage.removeItem('comithrift_auth_token');
+            localStorage.removeItem('comithrift_role');
+            localStorage.removeItem('comithrift_user_name');
+            localStorage.removeItem('comithrift_user_email');
+            window.location.replace('../login/login.html');
+        }
+
+        function setSelectValueSafely(selectEl, value) {
+            if (!selectEl || !value) return;
+            const exists = Array.from(selectEl.options).some((opt) => opt.value === value);
+            if (!exists) {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = value;
+                selectEl.appendChild(opt);
+            }
+            selectEl.value = value;
+        }
 
         // Fungsi Format Rupiah
         function formatRupiah(number) {
@@ -672,6 +736,14 @@
                 previewDesc.textContent = 'Deskripsi produk belum diisi.';
             }
 
+            const catSelect = document.getElementById('p-category');
+            const sizeSelect = document.getElementById('p-size');
+            const condSelect = document.getElementById('p-condition');
+            if (previewCatBadge && catSelect) previewCatBadge.textContent = catSelect.value;
+            if (previewMeta && sizeSelect && condSelect) {
+                previewMeta.textContent = `Ukuran: ${sizeSelect.value} • Kondisi: ${condSelect.value}`;
+            }
+
             // Memicu efek gerak lembut pada kartu pratinjau
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 previewContainer.classList.remove('preview-updated');
@@ -684,13 +756,16 @@
         nameInput.addEventListener('input', updatePreview);
         priceInput.addEventListener('input', updatePreview);
         descInput.addEventListener('input', updatePreview);
+        ['p-category', 'p-size', 'p-condition'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', updatePreview);
+        });
 
-        // Penanganan Unggah Gambar dengan FileReader
+        // Penanganan Unggah Gambar dengan FileReader (kosongkan URL agar file baru tidak tertimpa)
         imageFileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
 
-            // Validasi ukuran (maks 5MB)
             if (file.size > 5 * 1024 * 1024) {
                 showToast('Ukuran gambar terlalu besar (maksimal 5MB).', 'error');
                 imageFileInput.value = '';
@@ -699,6 +774,7 @@
 
             const reader = new FileReader();
             reader.onload = function(evt) {
+                if (imageUrlInput) imageUrlInput.value = '';
                 previewImg.src = evt.target.result;
                 imageHiddenInput.value = evt.target.result;
                 updatePreview();
@@ -729,110 +805,205 @@
         // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
         const marqueeWrapper = document.getElementById('marquee-wrapper');
         const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
-        const tickerToggleLabel = document.getElementById('ticker-toggle-label');
         let isMarqueePaused = false;
 
         tickerToggleBtn.addEventListener('click', function() {
             isMarqueePaused = !isMarqueePaused;
             if (isMarqueePaused) {
                 marqueeWrapper.classList.add('is-paused');
-                tickerToggleLabel.textContent = 'Putar';
                 tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
                 tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
             } else {
                 marqueeWrapper.classList.remove('is-paused');
-                tickerToggleLabel.textContent = 'Jeda';
                 tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
                 tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
             }
             lucide.createIcons();
         });
 
-        // Toast Feedback Generator (Accessible Live Region)
+        // Toast Feedback Generator (Accessible Live Region, tanpa innerHTML dinamis)
         function showToast(message, type = 'info') {
             const toast = document.createElement('div');
             toast.className = `p-4 neo-border rounded-xl font-bold text-xs shadow-neo pointer-events-auto flex items-center justify-between gap-3 transition-all duration-200 transform translate-y-2 opacity-0 ${
                 type === 'success' ? 'bg-accentGreen text-white' : type === 'error' ? 'bg-brandRed text-white' : 'bg-white text-neoBlack'
             }`;
             toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-            
+
             const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-triangle' : 'info';
-            toast.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <i data-lucide="${iconName}" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                    <span>${message}</span>
-                </div>
-            `;
-            
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-2';
+            const icon = document.createElement('i');
+            icon.setAttribute('data-lucide', iconName);
+            icon.className = 'w-4 h-4 shrink-0';
+            icon.setAttribute('aria-hidden', 'true');
+            const span = document.createElement('span');
+            span.textContent = message;
+
+            wrap.append(icon, span);
+            toast.appendChild(wrap);
             toastRegion.appendChild(toast);
             lucide.createIcons();
 
-            // Reveal transition
             requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
             });
 
-            // Dismiss after 3.5s
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 250);
             }, 3500);
         }
 
-        const imageUrlInput = document.getElementById('p-image-url');
         if (imageUrlInput) {
             imageUrlInput.addEventListener('input', function() {
-                if (imageUrlInput.value.trim()) {
-                    previewImg.src = imageUrlInput.value.trim();
-                    imageHiddenInput.value = imageUrlInput.value.trim();
+                const urlVal = imageUrlInput.value.trim();
+                if (urlVal) {
+                    imageFileInput.value = '';
+                    previewImg.src = urlVal;
+                    imageHiddenInput.value = urlVal;
                     updatePreview();
                 }
             });
         }
 
-        let currentProductId = 1;
+        // Modern Web Guidance: Sync aria-invalid & aria-describedby with :user-invalid
+        (function setupAccessibleValidation() {
+            const linkError = (el, shown) => {
+                const errorId = el.dataset.error;
+                if (!errorId) return;
+                const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+                if (shown) ids.push(errorId);
+                if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+                else el.removeAttribute('aria-describedby');
+            };
 
-        // Ambil data produk yang akan diedit dari backend
+            const announcer = document.createElement('div');
+            announcer.setAttribute('aria-live', 'polite');
+            announcer.classList.add('visually-hidden');
+            document.body.append(announcer);
+            let announceTimer;
+            let announcedField;
+
+            const flagged = new WeakSet();
+            const announced = new WeakSet();
+            const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+
+            const syncAria = (el, announce = false) => {
+                if (!el.matches?.('input, select, textarea')) return;
+                const invalid = supportsUserInvalid ? el.matches(':user-invalid') : el.classList.contains('user-invalid-fallback');
+                if (invalid) {
+                    if (announce && !announced.has(el)) {
+                        const errorEl = document.getElementById(el.dataset.error);
+                        if (errorEl) {
+                            const labelText = el.labels?.[0] ? `${el.labels[0].textContent.trim()}: ` : '';
+                            clearTimeout(announceTimer);
+                            announcer.textContent = '';
+                            announcedField = el;
+                            announceTimer = setTimeout(() => {
+                                announcer.textContent = labelText + errorEl.textContent.trim();
+                            }, 500);
+                        }
+                        announced.add(el);
+                    }
+                    el.setAttribute('aria-invalid', 'true');
+                    linkError(el, true);
+                    flagged.add(el);
+                } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+                    el.setAttribute('aria-invalid', 'false');
+                    linkError(el, false);
+                    flagged.delete(el);
+                    announced.delete(el);
+                    if (announcedField === el) {
+                        clearTimeout(announceTimer);
+                        announcer.textContent = '';
+                    }
+                }
+            };
+
+            form.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+            form.addEventListener('blur', (e) => {
+                if (!supportsUserInvalid && e.target.checkValidity) {
+                    e.target.classList.toggle('user-invalid-fallback', !e.target.validity.valid);
+                }
+                syncAria(e.target, true);
+            }, true);
+            form.addEventListener('input', (e) => {
+                if (!supportsUserInvalid && e.target.classList.contains('user-invalid-fallback') && e.target.checkValidity) {
+                    e.target.classList.toggle('user-invalid-fallback', !e.target.validity.valid);
+                }
+                if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+            });
+            form.addEventListener('invalid', (e) => {
+                if (!supportsUserInvalid) e.target.classList.add('user-invalid-fallback');
+                announced.add(e.target);
+                syncAria(e.target);
+            }, true);
+        })();
+
+        let currentProductId = null;
+
+        function setStatusBannerError(message) {
+            statusBanner.classList.remove('hidden', 'bg-white');
+            statusBanner.classList.add('bg-red-50');
+            statusBanner.setAttribute('role', 'alert');
+            statusIcon.className = 'w-5 h-5 text-brandRed shrink-0';
+            statusIcon.setAttribute('data-lucide', 'alert-triangle');
+            statusText.textContent = message;
+            statusBackLink.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            lucide.createIcons();
+        }
+
+        // Ambil data produk yang akan diedit dari backend berdasarkan ?id=
         async function loadProductToEdit() {
             const urlParams = new URLSearchParams(window.location.search);
             const idParam = urlParams.get('id');
 
+            if (!idParam || !/^\d+$/.test(idParam)) {
+                setStatusBannerError('ID produk tidak ditemukan di URL. Pilih produk yang ingin diedit dari Katalog Relawan.');
+                return;
+            }
+
+            currentProductId = idParam;
+            submitBtn.disabled = true;
+
             try {
-                let targetId = idParam;
-                if (!targetId) {
-                    const listRes = await fetch("http://localhost:8080/api/produk?status=tersedia");
-                    if (listRes.ok) {
-                        const listJson = await listRes.json();
-                        if (listJson.data && listJson.data.length > 0) {
-                            targetId = listJson.data[0].id_produk;
-                        }
-                    }
+                const res = await fetch(`http://localhost:8080/api/produk/${encodeURIComponent(currentProductId)}`);
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.data) {
+                    throw new Error(json.message || `Produk #${currentProductId} tidak ditemukan (status ${res.status}).`);
                 }
 
-                if (!targetId) targetId = 1;
-                currentProductId = targetId;
+                const prod = json.data;
+                nameInput.value = prod.nama_produk || '';
+                priceInput.value = prod.harga || '';
+                descInput.value = prod.deskripsi || '';
+                setSelectValueSafely(document.getElementById('p-category'), prod.kategori);
+                setSelectValueSafely(document.getElementById('p-size'), prod.ukuran);
+                setSelectValueSafely(document.getElementById('p-condition'), prod.kondisi);
 
-                const res = await fetch(`http://localhost:8080/api/produk/${targetId}`);
-                if (res.ok) {
-                    const json = await res.json();
-                    const prod = json.data;
-                    if (prod) {
-                        nameInput.value = prod.nama_produk || '';
-                        priceInput.value = prod.harga || '';
-                        descInput.value = prod.deskripsi || '';
-                        if (document.getElementById('p-category') && prod.kategori) document.getElementById('p-category').value = prod.kategori;
-                        if (document.getElementById('p-size') && prod.ukuran) document.getElementById('p-size').value = prod.ukuran;
-                        if (document.getElementById('p-condition') && prod.kondisi) document.getElementById('p-condition').value = prod.kondisi;
-                        if (prod.foto) {
-                            previewImg.src = prod.foto;
-                            imageHiddenInput.value = prod.foto;
-                            if (imageUrlInput) imageUrlInput.value = prod.foto;
-                        }
-                        updatePreview();
+                if (prod.foto) {
+                    previewImg.src = prod.foto;
+                    imageHiddenInput.value = prod.foto;
+                    if (imageUrlInput && /^https?:\/\//i.test(prod.foto)) {
+                        imageUrlInput.value = prod.foto;
                     }
+                } else {
+                    previewImg.src = DEFAULT_PREVIEW_SVG;
+                    imageHiddenInput.value = '';
                 }
+
+                if (previewStatusBadge && prod.status) {
+                    previewStatusBadge.textContent = prod.status;
+                }
+
+                updatePreview();
+                statusBanner.classList.add('hidden');
+                submitBtn.disabled = false;
             } catch (err) {
-                console.warn("Gagal memuat produk untuk diedit:", err);
+                console.warn('Gagal memuat produk untuk diedit:', err);
+                setStatusBannerError(`Gagal memuat produk: ${err.message}. Pastikan backend berjalan di port 8080.`);
             }
         }
 
@@ -840,17 +1011,26 @@
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
 
+            if (!currentProductId) {
+                showToast('ID produk tidak valid. Kembali ke katalog dan pilih produk.', 'error');
+                return;
+            }
+
             // Client-side Constraint Validation
             if (!form.checkValidity()) {
                 const firstInvalid = form.querySelector(':invalid');
-                if (firstInvalid) {
-                    firstInvalid.focus();
-                }
+                if (firstInvalid) firstInvalid.focus();
                 showToast('Mohon lengkapi seluruh kolom formulir dengan benar.', 'error');
                 return;
             }
 
-            const submitBtn = document.getElementById('submit-btn');
+            const token = localStorage.getItem('comithrift_auth_token');
+            if (!token) {
+                showToast('Sesi login tidak ditemukan. Silakan masuk ulang.', 'error');
+                setTimeout(() => handleLogout(), 1000);
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-75');
             submitBtn.innerHTML = `
@@ -860,59 +1040,37 @@
             lucide.createIcons();
 
             try {
-                // 1. Ambil token relawan dari localStorage atau dev API
-                let token = localStorage.getItem('comithrift_auth_token');
-                if (!token) {
-                    const tokenRes = await fetch("http://localhost:8080/api/dev/tokens");
-                    if (tokenRes.ok) {
-                        const tokenJson = await tokenRes.json();
-                        token = tokenJson.data.token_relawan;
-                        localStorage.setItem('comithrift_auth_token', token);
-                        localStorage.setItem('comithrift_role', 'Relawan');
-                    }
-                }
-
-                // 2. Tentukan foto produk
-                let fotoUrl = imageHiddenInput.value;
-                if (imageUrlInput && imageUrlInput.value.trim()) {
-                    fotoUrl = imageUrlInput.value.trim();
-                }
-
-                const priceVal = parseInt(priceInput.value, 10);
-                const nameVal = nameInput.value.trim();
-                const descVal = descInput.value.trim();
-                const categoryVal = document.getElementById('p-category').value;
-                const sizeVal = document.getElementById('p-size').value;
-                const conditionVal = document.getElementById('p-condition').value;
+                const fotoUrl = imageHiddenInput.value.trim();
 
                 const payload = {
-                    nama_produk: nameVal,
-                    harga: priceVal,
-                    deskripsi: descVal,
-                    ukuran: sizeVal,
-                    kondisi: conditionVal,
-                    kategori: categoryVal,
+                    nama_produk: nameInput.value.trim(),
+                    harga: parseInt(priceInput.value, 10),
+                    deskripsi: descInput.value.trim(),
+                    ukuran: document.getElementById('p-size').value,
+                    kondisi: document.getElementById('p-condition').value,
+                    kategori: document.getElementById('p-category').value,
                     foto: fotoUrl
                 };
 
-                const res = await fetch(`http://localhost:8080/api/admin/produk/${currentProductId}`, {
-                    method: "PATCH",
+                const res = await fetch(`http://localhost:8080/api/admin/produk/${encodeURIComponent(currentProductId)}`, {
+                    method: 'PATCH',
                     headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify(payload)
                 });
 
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
                     showToast('Perubahan produk berhasil disimpan ke database!', 'success');
                     setTimeout(() => {
-                        window.location.href = '../user/detail produk.html';
-                    }, 1000);
+                        window.location.href = 'profile.html';
+                    }, 900);
                 } else if (res.status === 401) {
                     showToast('Autentikasi gagal (401 Unauthorized). Silakan login ulang.', 'error');
+                    setTimeout(() => handleLogout(), 1200);
                 } else if (res.status === 403) {
                     showToast('Akses ditolak (403 Forbidden). Token tidak memiliki hak edit produk.', 'error');
                 } else {

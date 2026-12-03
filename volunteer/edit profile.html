@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profil — COMITHRIFT & Tebar Cinta</title>
+    <title>Edit Profil â€” COMITHRIFT & Tebar Cinta</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,6 +16,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap"
         rel="stylesheet">
 
+    <!-- Client-side RBAC Route Guard: Hanya Relawan atau Admin yang diizinkan -->
+    <script>
+        (function() {
+            const token = localStorage.getItem('comithrift_auth_token');
+            const role = localStorage.getItem('comithrift_role');
+            if (!token || (role !== 'Relawan' && role !== 'Admin')) {
+                sessionStorage.setItem('comithrift_auth_notice', JSON.stringify({
+                    title: 'Akses Terbatas',
+                    badge: 'Kontrol Akses Relawan',
+                    message: 'Anda harus masuk sebagai Relawan atau Admin untuk mengakses halaman edit profil relawan.'
+                }));
+                window.location.replace('../login/login.html');
+            }
+        })();
+    </script>
+
     <!-- Konfigurasi Tailwind Palet Neo-Brutalism -->
     <script>
         tailwind.config = {
@@ -25,13 +41,13 @@
                         sans: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        brandRed: '#B91C1C',       // Primary Red Accent (Accessible & High Contrast)
-                        brandRedDark: '#991B1B',   // Darker red for active states
-                        slateDark: '#1E293B',      // Solid slate for secondary surfaces
-                        neoBlack: '#0F0F11',       // Pure black for Neo-Brutalism borders & shadows
-                        surfaceBg: '#FAF8F5',      // Warm paper background
-                        surfaceSoft: '#F3F4F6',    // Soft grey neutral surface
-                        accentGreen: '#059669',    // Semantic Success Green
+                        brandRed: '#B91C1C',
+                        brandRedDark: '#991B1B',
+                        slateDark: '#1E293B',
+                        neoBlack: '#0F0F11',
+                        surfaceBg: '#FAF8F5',
+                        surfaceSoft: '#F3F4F6',
+                        accentGreen: '#059669',
                     },
                     boxShadow: {
                         'neo-sm': '2px 2px 0px 0px #0F0F11',
@@ -44,66 +60,52 @@
         }
     </script>
     <style>
-        /* Neo-Brutalism Core Utilities */
-        .neo-border {
-            border: 3px solid #0F0F11;
-        }
+        .neo-border { border: 3px solid #0F0F11; }
+        .neo-border-sm { border: 2px solid #0F0F11; }
 
-        .neo-border-sm {
-            border: 2px solid #0F0F11;
-        }
-
-        /* Tactile Neo-Brutalist Button with Spring Curve */
         .neo-btn {
             border: 3px solid #0F0F11;
             box-shadow: 4px 4px 0px 0px #0F0F11;
             transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
             will-change: transform, box-shadow;
         }
-
         .neo-btn:hover {
             transform: translate(-3px, -3px);
             box-shadow: 7px 7px 0px 0px #0F0F11;
         }
-
         .neo-btn:active {
             transform: translate(3px, 3px);
             box-shadow: 1px 1px 0px 0px #0F0F11;
         }
 
-        /* High-contrast accessible focus visible */
         .neo-btn:focus-visible,
         input:focus-visible,
         textarea:focus-visible,
-        button:focus-visible {
+        button:focus-visible,
+        a:focus-visible {
             outline: 3px solid #0F0F11;
             outline-offset: 3px;
         }
 
-        /* Tactile Input States */
         .neo-input {
             border: 3px solid #0F0F11;
             background-color: #F3F4F6;
             transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
             min-height: 48px;
         }
-
         .neo-input:focus {
             transform: translate(-2px, -2px);
             box-shadow: 4px 4px 0px 0px #0F0F11;
             background-color: #FFFFFF;
         }
 
-        /* Modern Form Validation: :user-invalid deferred error states */
-        .neo-input:user-invalid {
+        :is(.neo-input:user-invalid, .neo-input.user-invalid-fallback) {
             border-color: #DC2626;
             background-color: #FEF2F2;
         }
-
-        .neo-input:user-invalid+.error-msg {
+        :is(.neo-input:user-invalid, .neo-input.user-invalid-fallback) + .error-msg {
             display: flex;
         }
-
         .error-msg {
             display: none;
             color: #B91C1C;
@@ -114,43 +116,40 @@
             gap: 0.35rem;
         }
 
-        /* Card and Surfaces */
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+
         .neo-card {
             border: 3px solid #0F0F11;
             box-shadow: 8px 8px 0px 0px #0F0F11;
             transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        /* Accessible Ticker Marquee with Pause support */
         @keyframes marquee {
-            0% {
-                transform: translateX(0%);
-            }
-
-            100% {
-                transform: translateX(-50%);
-            }
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
         }
-
         .animate-marquee {
             display: inline-flex;
             width: max-content;
             animation: marquee 24s linear infinite;
         }
-
         .marquee-container.is-paused .animate-marquee {
             animation-play-state: paused;
         }
 
-        /* Motion Accessibility: Respects prefers-reduced-motion */
         @media (prefers-reduced-motion: reduce) {
-            .animate-marquee {
-                animation: none;
-            }
-
-            .neo-btn,
-            .neo-input,
-            .neo-card {
+            .animate-marquee { animation: none; }
+            .neo-btn, .neo-input, .neo-card {
                 transition: none !important;
                 transform: none !important;
                 animation: none !important;
@@ -159,34 +158,31 @@
     </style>
 </head>
 
-<body
-    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
+<body class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
 
     <!-- TOP ACCESSIBLE INFORMATION TICKER -->
-    <div
-        class="bg-brandRed text-white neo-border border-t-0 border-x-0 py-2.5 overflow-hidden whitespace-nowrap font-black text-xs sm:text-sm tracking-wider uppercase relative">
+    <div class="bg-brandRed text-white neo-border border-t-0 border-x-0 py-2.5 overflow-hidden whitespace-nowrap font-black text-xs sm:text-sm tracking-wider uppercase relative">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
             <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1">
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Pengaturan Akun Relawan COMITHRIFT</span>
-                    <span aria-hidden="true">•</span>
+                    <span aria-hidden="true">â€¢</span>
                     <span>Kelola Profil dan Informasi Kreator Sosial</span>
-                    <span aria-hidden="true">•</span>
+                    <span aria-hidden="true">â€¢</span>
                     <span>Tebar Cinta Inisiatif Solidaritas</span>
-                    <span aria-hidden="true">•</span>
+                    <span aria-hidden="true">â€¢</span>
                     <span>Pengaturan Akun Relawan COMITHRIFT</span>
-                    <span aria-hidden="true">•</span>
+                    <span aria-hidden="true">â€¢</span>
                     <span>Kelola Profil dan Informasi Kreator Sosial</span>
-                    <span aria-hidden="true">•</span>
+                    <span aria-hidden="true">â€¢</span>
                     <span>Tebar Cinta Inisiatif Solidaritas</span>
                 </div>
             </div>
-            <!-- Pause/Resume Control (WCAG 2.2.2 Compliance) -->
             <button type="button" id="ticker-toggle-btn"
                 class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0"
                 aria-label="Jeda banner animasi">
                 <i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span id="ticker-toggle-label">Jeda</span>
+                <span>Jeda</span>
             </button>
         </div>
     </div>
@@ -195,8 +191,7 @@
     <header class="sticky top-0 z-40 bg-white neo-border border-x-0 border-t-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
             <a href="profile.html" class="flex items-center gap-2.5 group" aria-label="Katalog Relawan Tebar Cinta">
-                <div class="w-10 h-10 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black transition-transform group-hover:scale-105"
-                    aria-hidden="true">
+                <div class="w-10 h-10 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black transition-transform group-hover:scale-105" aria-hidden="true">
                     <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
                 </div>
                 <span class="font-black text-xl sm:text-2xl tracking-tight uppercase">
@@ -205,13 +200,19 @@
             </a>
 
             <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Sakelar Suara Aksesibilitas (Text to Speech) -->
+                <button type="button" data-tts-action="toggle"
+                    class="px-3 py-2 bg-white neo-btn rounded-xl font-black text-xs uppercase flex items-center gap-1.5 hover:bg-slate-100 transition-colors min-h-[44px]"
+                    title="Aktifkan atau Nonaktifkan Suara Pembaca" aria-label="Sakelar Suara Text to Speech">
+                    <i data-lucide="volume-2" class="w-4 h-4" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">Suara</span>
+                </button>
                 <a href="profile.html"
                     class="px-3.5 sm:px-4 py-2 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]"
                     aria-label="Kembali ke Profil Relawan">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     <span class="hidden xs:inline sm:inline">Kembali</span>
                 </a>
-                <!-- Burger Menu Toggle Button -->
                 <button type="button" onclick="toggleMenu()"
                     class="p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
                     aria-label="Buka Menu Navigasi" aria-expanded="false" id="menu-toggle-btn">
@@ -231,8 +232,7 @@
         <div class="space-y-6">
             <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4">
                 <div class="flex items-center gap-2">
-                    <div
-                        class="w-8 h-8 bg-brandRed text-white neo-border-sm rounded-lg flex items-center justify-center font-black">
+                    <div class="w-8 h-8 bg-brandRed text-white neo-border-sm rounded-lg flex items-center justify-center font-black">
                         <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
                     </div>
                     <span class="font-black text-lg uppercase tracking-tight">Menu Relawan</span>
@@ -266,8 +266,7 @@
                         <i data-lucide="user-cog" class="w-4 h-4"></i>
                         <span>Edit Profil Kreator</span>
                     </div>
-                    <span
-                        class="px-2 py-0.5 bg-white text-neoBlack text-[10px] font-black rounded neo-border-sm">Aktif</span>
+                    <span class="px-2 py-0.5 bg-white text-neoBlack text-[10px] font-black rounded neo-border-sm">Aktif</span>
                 </a>
                 <a href="../user/dasboard.html"
                     class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors">
@@ -289,11 +288,11 @@
         </div>
 
         <div class="border-t-2 border-slate-100 pt-4">
-            <a href="../login/login.html"
+            <button type="button" onclick="handleLogout()"
                 class="w-full py-3 bg-surfaceSoft neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
                 <span>Keluar Akun</span>
-            </a>
+            </button>
         </div>
     </aside>
 
@@ -304,32 +303,35 @@
     <!-- KONTEN UTAMA EDIT PROFIL -->
     <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-8">
 
-        <!-- Header Judul -->
+        <!-- Header Halaman -->
         <header class="border-b-4 border-neoBlack pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
                 <p class="text-xs font-black uppercase tracking-wider text-slateDark flex items-center gap-1.5">
-                    <i data-lucide="user-check" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
-                    Manajemen Akun
+                    <i data-lucide="user-cog" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                    Pengaturan Akun
                 </p>
                 <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">
-                    Edit Profil
+                    Edit Profil Kreator
                 </h1>
             </div>
             <p class="text-xs sm:text-sm font-bold text-slate-600">
-                Perbarui identitas profil dan informasi relawan kamu.
+                Perbarui foto, nama tampilan, dan bio singkatmu di katalog.
             </p>
         </header>
 
-        <!-- FORMULIR EDIT PROFIL -->
+        <!-- KARTU FORMULIR EDIT PROFIL -->
         <section class="bg-white neo-card rounded-3xl p-6 sm:p-8 space-y-6" aria-labelledby="profile-form-heading">
 
-            <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-4">
-                <div class="w-10 h-10 bg-surfaceSoft neo-border rounded-xl flex items-center justify-center font-black"
-                    aria-hidden="true">
-                    <i data-lucide="user" class="w-5 h-5 text-neoBlack"></i>
+            <div class="flex items-center justify-between gap-3 border-b-2 border-slate-100 pb-4 flex-wrap">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-surfaceSoft neo-border rounded-xl flex items-center justify-center font-black" aria-hidden="true">
+                        <i data-lucide="user" class="w-5 h-5 text-neoBlack"></i>
+                    </div>
+                    <h2 id="profile-form-heading" class="font-black text-lg uppercase tracking-tight">Informasi Akun Relawan</h2>
                 </div>
-                <h2 id="profile-form-heading" class="font-black text-lg uppercase tracking-tight">Informasi Akun
-                    Pengguna</h2>
+                <span id="role-badge" class="px-3 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider">
+                    Relawan
+                </span>
             </div>
 
             <form id="edit-profile-page-form" novalidate class="space-y-6 text-xs font-bold text-slate-800">
@@ -338,9 +340,9 @@
                 <div class="flex flex-col sm:flex-row items-center gap-6 p-5 bg-surfaceSoft neo-border rounded-2xl">
                     <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
                         <img id="preview-avatar"
-                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400"
+                            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Crect width='112' height='112' fill='%23E2E8F0'/%3E%3Ccircle cx='56' cy='42' r='20' fill='%23475569'/%3E%3Cpath d='M20 98c0-19 16-32 36-32s36 13 36 32' fill='%23475569'/%3E%3C/svg%3E"
                             alt="Foto Profil Saat Ini" width="112" height="112" loading="eager"
-                            class="w-full h-full rounded-2xl object-cover neo-border shadow-neo">
+                            class="w-full h-full rounded-2xl object-cover neo-border shadow-neo bg-slate-200">
                     </div>
                     <div class="space-y-2 text-center sm:text-left flex-1 w-full">
                         <label for="avatar-file-input" class="font-black uppercase text-xs tracking-wider block">
@@ -349,10 +351,8 @@
                         <input type="file" id="avatar-file-input" accept="image/png, image/jpeg, image/webp"
                             class="neo-input w-full px-3 py-2 rounded-xl font-bold text-xs cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-neoBlack file:text-xs file:font-black file:bg-brandRed file:text-white hover:file:bg-brandRedDark file:cursor-pointer"
                             aria-describedby="avatar-format-hint">
-                        <input type="hidden" id="p-avatar-url"
-                            value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400">
-                        <p id="avatar-format-hint" class="text-[11px] text-slate-500 font-semibold">Format yang
-                            didukung: JPG, PNG, atau WebP.</p>
+                        <input type="hidden" id="p-avatar-url" value="">
+                        <p id="avatar-format-hint" class="text-[11px] text-slate-600 font-semibold">Format yang didukung: JPG, PNG, atau WebP. Gambar otomatis dioptimalkan untuk penyimpanan sesi.</p>
                     </div>
                 </div>
 
@@ -362,11 +362,11 @@
                         Nama Lengkap <span class="text-brandRed" aria-hidden="true">*</span>
                     </label>
                     <input type="text" id="p-fullname" name="fullname" required minlength="3" maxlength="60"
-                        autocomplete="name" value="Aditya Arya"
+                        autocomplete="name" placeholder="Masukkan nama lengkap atau nama kreator"
                         class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm"
-                        aria-describedby="p-fullname-error" data-error="p-fullname-error">
+                        data-error="p-fullname-error">
                     <div id="p-fullname-error" class="error-msg">
-                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                        <span role="img" aria-label="Error">!</span>
                         <span>Nama lengkap wajib diisi (minimal 3 karakter).</span>
                     </div>
                 </div>
@@ -377,11 +377,11 @@
                         Bio Singkat / Profesi <span class="text-brandRed" aria-hidden="true">*</span>
                     </label>
                     <textarea id="p-biography" name="biography" rows="4" required minlength="5" maxlength="200"
+                        placeholder="Ceritakan peran atau aktivitas relawanmu di Tebar Cinta..."
                         class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm leading-relaxed"
-                        aria-describedby="p-biography-error"
-                        data-error="p-biography-error">Kreator & Penjual Karya Seni Neo-Brutalism</textarea>
+                        data-error="p-biography-error"></textarea>
                     <div id="p-biography-error" class="error-msg">
-                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                        <span role="img" aria-label="Error">!</span>
                         <span>Bio singkat wajib diisi (minimal 5 karakter).</span>
                     </div>
                 </div>
@@ -407,45 +407,102 @@
     <!-- FOOTER -->
     <footer class="bg-neoBlack text-white py-6 neo-border border-b-0 border-x-0 mt-12">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs font-bold tracking-wider">
-            &copy; 2026 COMITHRIFT & TEBAR CINTA. HAK CIPTA DILINDUNGI.
+            &copy; 2026 COMITHRIFT &amp; TEBAR CINTA. HAK CIPTA DILINDUNGI.
         </div>
     </footer>
 
     <!-- INTERACTION LOGIC & ACCESSIBILITY SCRIPTS -->
     <script>
-        // Inisialisasi ikon Lucide
         lucide.createIcons();
 
+        const PROFILE_STORAGE_KEY = 'comithrift_volunteer_profile';
+        const DEFAULT_AVATAR_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Crect width='112' height='112' fill='%23E2E8F0'/%3E%3Ccircle cx='56' cy='42' r='20' fill='%23475569'/%3E%3Cpath d='M20 98c0-19 16-32 36-32s36 13 36 32' fill='%23475569'/%3E%3C/svg%3E";
+
         const form = document.getElementById('edit-profile-page-form');
+        const fullnameInput = document.getElementById('p-fullname');
+        const bioInput = document.getElementById('p-biography');
         const avatarFileInput = document.getElementById('avatar-file-input');
         const previewAvatar = document.getElementById('preview-avatar');
         const hiddenAvatarUrl = document.getElementById('p-avatar-url');
+        const roleBadge = document.getElementById('role-badge');
         const toastRegion = document.getElementById('toast-region');
+
+        function handleLogout() {
+            localStorage.removeItem('comithrift_auth_token');
+            localStorage.removeItem('comithrift_role');
+            localStorage.removeItem('comithrift_user_name');
+            localStorage.removeItem('comithrift_user_email');
+            window.location.replace('../login/login.html');
+        }
+
+        function loadSavedProfile() {
+            const currentRole = localStorage.getItem('comithrift_role') || 'Relawan';
+            if (roleBadge) roleBadge.textContent = currentRole;
+
+            try {
+                const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+                const saved = raw ? JSON.parse(raw) : null;
+                const loginName = localStorage.getItem('comithrift_user_name') || '';
+
+                fullnameInput.value = (saved && saved.fullname) ? saved.fullname : loginName;
+                bioInput.value = (saved && saved.biography) ? saved.biography : '';
+
+                if (saved && saved.avatar && /^(https?:\/\/|data:image\/)/i.test(saved.avatar)) {
+                    previewAvatar.src = saved.avatar;
+                    hiddenAvatarUrl.value = saved.avatar;
+                } else {
+                    previewAvatar.src = DEFAULT_AVATAR_SVG;
+                    hiddenAvatarUrl.value = '';
+                }
+            } catch (_) {
+                previewAvatar.src = DEFAULT_AVATAR_SVG;
+            }
+        }
 
         // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
         const marqueeWrapper = document.getElementById('marquee-wrapper');
         const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
-        const tickerToggleLabel = document.getElementById('ticker-toggle-label');
         let isMarqueePaused = false;
 
         tickerToggleBtn.addEventListener('click', function () {
             isMarqueePaused = !isMarqueePaused;
             if (isMarqueePaused) {
                 marqueeWrapper.classList.add('is-paused');
-                tickerToggleLabel.textContent = 'Putar';
                 tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
                 tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
             } else {
                 marqueeWrapper.classList.remove('is-paused');
-                tickerToggleLabel.textContent = 'Jeda';
                 tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
                 tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
             }
             lucide.createIcons();
         });
 
-        // Live Avatar File Preview
-        avatarFileInput.addEventListener('change', function (e) {
+        // Kompresi gambar avatar agar aman disimpan di localStorage
+        function compressAvatarToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+                    img.onload = () => {
+                        const maxSide = 320;
+                        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        avatarFileInput.addEventListener('change', async function (e) {
             const file = e.target.files[0];
             if (!file) return;
 
@@ -455,30 +512,37 @@
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = function (evt) {
-                previewAvatar.src = evt.target.result;
-                hiddenAvatarUrl.value = evt.target.result;
+            try {
+                const compressedUrl = await compressAvatarToDataUrl(file);
+                previewAvatar.src = compressedUrl;
+                hiddenAvatarUrl.value = compressedUrl;
                 showToast('Foto profil berhasil dimuat.', 'success');
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                showToast(err.message || 'Gagal memproses foto profil.', 'error');
+                avatarFileInput.value = '';
+            }
         });
 
         // Accessible Toast Notifications
         function showToast(message, type = 'info') {
             const toast = document.createElement('div');
-            toast.className = `p-4 neo-border rounded-xl font-bold text-xs shadow-neo pointer-events-auto flex items-center justify-between gap-3 transition-all duration-200 transform translate-y-2 opacity-0 ${type === 'success' ? 'bg-accentGreen text-white' : type === 'error' ? 'bg-brandRed text-white' : 'bg-white text-neoBlack'
-                }`;
+            toast.className = `p-4 neo-border rounded-xl font-bold text-xs shadow-neo pointer-events-auto flex items-center justify-between gap-3 transition-all duration-200 transform translate-y-2 opacity-0 ${
+                type === 'success' ? 'bg-accentGreen text-white' : type === 'error' ? 'bg-brandRed text-white' : 'bg-white text-neoBlack'
+            }`;
             toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
             const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-triangle' : 'info';
-            toast.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <i data-lucide="${iconName}" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                    <span>${message}</span>
-                </div>
-            `;
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-2';
+            const icon = document.createElement('i');
+            icon.setAttribute('data-lucide', iconName);
+            icon.className = 'w-4 h-4 shrink-0';
+            icon.setAttribute('aria-hidden', 'true');
+            const span = document.createElement('span');
+            span.textContent = message;
 
+            wrap.append(icon, span);
+            toast.appendChild(wrap);
             toastRegion.appendChild(toast);
             lucide.createIcons();
 
@@ -492,15 +556,87 @@
             }, 3500);
         }
 
-        // Form Submission with Validation
+        // Modern Web Guidance: Sync aria-invalid & aria-describedby with :user-invalid
+        (function setupAccessibleValidation() {
+            const linkError = (el, shown) => {
+                const errorId = el.dataset.error;
+                if (!errorId) return;
+                const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+                if (shown) ids.push(errorId);
+                if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+                else el.removeAttribute('aria-describedby');
+            };
+
+            const announcer = document.createElement('div');
+            announcer.setAttribute('aria-live', 'polite');
+            announcer.classList.add('visually-hidden');
+            document.body.append(announcer);
+            let announceTimer;
+            let announcedField;
+
+            const flagged = new WeakSet();
+            const announced = new WeakSet();
+            const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+
+            const syncAria = (el, announce = false) => {
+                if (!el.matches?.('input, select, textarea')) return;
+                const invalid = supportsUserInvalid ? el.matches(':user-invalid') : el.classList.contains('user-invalid-fallback');
+                if (invalid) {
+                    if (announce && !announced.has(el)) {
+                        const errorEl = document.getElementById(el.dataset.error);
+                        if (errorEl) {
+                            const labelText = el.labels?.[0] ? `${el.labels[0].textContent.trim()}: ` : '';
+                            clearTimeout(announceTimer);
+                            announcer.textContent = '';
+                            announcedField = el;
+                            announceTimer = setTimeout(() => {
+                                announcer.textContent = labelText + errorEl.textContent.trim();
+                            }, 500);
+                        }
+                        announced.add(el);
+                    }
+                    el.setAttribute('aria-invalid', 'true');
+                    linkError(el, true);
+                    flagged.add(el);
+                } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+                    el.setAttribute('aria-invalid', 'false');
+                    linkError(el, false);
+                    flagged.delete(el);
+                    announced.delete(el);
+                    if (announcedField === el) {
+                        clearTimeout(announceTimer);
+                        announcer.textContent = '';
+                    }
+                }
+            };
+
+            form.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+            form.addEventListener('blur', (e) => {
+                if (!supportsUserInvalid && e.target.checkValidity) {
+                    e.target.classList.toggle('user-invalid-fallback', !e.target.validity.valid);
+                }
+                syncAria(e.target, true);
+            }, true);
+            form.addEventListener('input', (e) => {
+                if (!supportsUserInvalid && e.target.classList.contains('user-invalid-fallback') && e.target.checkValidity) {
+                    e.target.classList.toggle('user-invalid-fallback', !e.target.validity.valid);
+                }
+                if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+            });
+            form.addEventListener('invalid', (e) => {
+                if (!supportsUserInvalid) e.target.classList.add('user-invalid-fallback');
+                announced.add(e.target);
+                syncAria(e.target);
+            }, true);
+        })();
+
+        // Form Submission: Simpan ke localStorage & sinkronkan dengan navbar profil
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
             if (!form.checkValidity()) {
                 const firstInvalid = form.querySelector(':invalid');
-                if (firstInvalid) {
-                    firstInvalid.focus();
-                }
+                if (firstInvalid) firstInvalid.focus();
                 showToast('Mohon lengkapi seluruh kolom formulir profil dengan benar.', 'error');
                 return;
             }
@@ -508,23 +644,29 @@
             const submitBtn = document.getElementById('submit-profile-btn');
             submitBtn.disabled = true;
             submitBtn.classList.add('opacity-75');
-            submitBtn.innerHTML = `
-                <i data-lucide="loader-2" class="w-4 h-4 animate-spin" aria-hidden="true"></i>
-                <span>Menyimpan...</span>
-            `;
-            lucide.createIcons();
 
-            setTimeout(() => {
+            try {
+                const profileData = {
+                    fullname: fullnameInput.value.trim(),
+                    biography: bioInput.value.trim(),
+                    avatar: hiddenAvatarUrl.value || ''
+                };
+                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData));
+                localStorage.setItem('comithrift_user_name', profileData.fullname);
+
+                showToast('Profil relawan berhasil disimpan!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'profile.html';
+                }, 900);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan profil (penyimpanan browser penuh atau diblokir).', 'error');
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-75');
-                submitBtn.innerHTML = `
-                    <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
-                    <span>Simpan Perubahan</span>
-                `;
-                lucide.createIcons();
-                showToast('Profil kamu berhasil diperbarui!', 'success');
-            }, 800);
+            }
         });
+
+        document.addEventListener('DOMContentLoaded', loadSavedProfile);
 
         // Drawer Menu Logic
         const menuDrawer = document.getElementById('menu-drawer');
@@ -554,7 +696,6 @@
             }
         }
 
-        // Close drawer on ESC
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
