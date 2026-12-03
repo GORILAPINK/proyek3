@@ -456,6 +456,7 @@
             imgBox.className = 'relative w-full aspect-[4/3] bg-slate-100 overflow-hidden neo-border border-t-0 border-x-0';
 
             const img = document.createElement('img');
+            img.referrerPolicy = 'no-referrer';
             img.src = sanitizeImageUrl(product.foto);
             img.alt = `Foto Produk ${product.nama_produk || 'COMITHRIFT'}`;
             img.width = 600;

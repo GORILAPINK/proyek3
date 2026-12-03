@@ -101,78 +101,58 @@
             background-color: #FFFFFF;
         }
 
-        /* Custom Branded Neo-Select (modern-web-guidance: branded-select-styling) */
-        .neo-select,
-        .neo-select::picker(select) {
-            appearance: base-select;
-        }
-
-        .neo-select {
-            appearance: none;
-            -webkit-appearance: none;
+        /* Interactive Neo-Brutalist Choice Pills & Custom Dropdown */
+        .neo-choice-btn {
             border: 3px solid #0F0F11;
             background-color: #FFFFFF;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230F0F11' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: calc(100% - 12px) center;
-            background-size: 16px;
-            padding-right: 2.5rem;
-            min-height: 48px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800;
             color: #0F0F11;
             box-shadow: 3px 3px 0px 0px #0F0F11;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+            min-height: 44px;
             cursor: pointer;
         }
-
-        .neo-select:focus {
+        .neo-choice-btn:hover {
             transform: translate(-2px, -2px);
             box-shadow: 5px 5px 0px 0px #0F0F11;
-            outline: none;
-            border-color: #0F0F11;
             background-color: #FAF8F5;
         }
-
-        /* Picker List Styling (Chrome 135+ Customizable Select & Modern Dropdowns) */
-        .neo-select::picker(select) {
+        .neo-choice-btn[aria-checked="true"],
+        .neo-choice-btn.is-active {
+            background-color: #B91C1C;
+            color: #FFFFFF;
+            box-shadow: 2px 2px 0px 0px #0F0F11;
+            transform: translate(1px, 1px);
+        }
+        .neo-dropdown-trigger {
+            border: 3px solid #0F0F11;
+            background-color: #FFFFFF;
+            color: #0F0F11;
+            box-shadow: 4px 4px 0px 0px #0F0F11;
+            min-height: 48px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .neo-dropdown-trigger:hover,
+        .neo-dropdown-trigger[aria-expanded="true"] {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #0F0F11;
+            background-color: #FAF8F5;
+        }
+        .neo-dropdown-panel {
             border: 3px solid #0F0F11;
             box-shadow: 6px 6px 0px 0px #0F0F11;
-            border-radius: 0.85rem;
             background-color: #FFFFFF;
-            padding: 0.4rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: #0F0F11;
         }
-
-        .neo-select option {
-            padding: 0.65rem 0.85rem;
-            border-radius: 0.5rem;
-            font-weight: 800;
-            font-size: 0.85rem;
-            color: #0F0F11;
-            background-color: #FFFFFF;
-            cursor: pointer;
-            margin-bottom: 2px;
+        .neo-dropdown-option {
+            transition: background-color 0.12s ease, color 0.12s ease;
         }
-
-        .neo-select option:hover,
-        .neo-select option:focus {
-            background-color: #F3F4F6 !important;
-            color: #B91C1C !important;
+        .neo-dropdown-option:hover,
+        .neo-dropdown-option:focus-visible {
+            background-color: #F3F4F6;
+            color: #B91C1C;
+            outline: none;
         }
-
-        .neo-select option:checked {
-            background-color: #B91C1C !important;
-            color: #FFFFFF !important;
-            font-weight: 900;
-        }
-
-        .neo-select::picker-icon {
-            color: #0F0F11;
-        }
-
-        .neo-select option::checkmark {
+        .neo-dropdown-option[aria-selected="true"] {
+            background-color: #B91C1C;
             color: #FFFFFF;
         }
 
@@ -465,68 +445,107 @@
                         </div>
                     </div>
 
-                    <!-- Kategori, Ukuran & Kondisi Pakaian (Modern Branded Select) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="space-y-1.5">
-                            <label for="p-category" class="font-black uppercase text-xs tracking-wider block">
-                                Kategori <span class="text-brandRed">*</span>
+                    <!-- Kategori, Ukuran & Kondisi Pakaian (Interactive Neo-Brutalist Controls) -->
+                    <div class="space-y-5">
+                        <!-- Kategori (Custom Accessible Neo-Brutalist Dropdown) -->
+                        <div class="space-y-1.5 relative" id="category-dropdown-wrap">
+                            <label id="p-category-label" class="font-black uppercase text-xs tracking-wider block">
+                                Kategori Produk <span class="text-brandRed" aria-hidden="true">*</span>
                             </label>
-                            <select id="p-category" name="kategori" required class="neo-select w-full rounded-xl px-4 py-2.5 font-black text-xs cursor-pointer">
-                                <option value="Jaket">Jaket (Outer)</option>
-                                <option value="Kemeja">Kemeja Tartan</option>
-                                <option value="Streetwear" selected>Streetwear / Hoodie</option>
-                                <option value="Kaos">Kaos Vintage</option>
-                                <option value="Celana">Celana Corduroy</option>
-                                <option value="Aksesoris">Aksesoris / Topi</option>
-                            </select>
+                            <input type="hidden" id="p-category" name="kategori" value="Streetwear">
+                            <button type="button" id="category-trigger"
+                                class="neo-dropdown-trigger w-full rounded-xl px-4 py-3 font-black text-sm flex items-center justify-between gap-3 text-left"
+                                aria-haspopup="listbox" aria-expanded="false" aria-labelledby="p-category-label category-trigger-text">
+                                <span id="category-trigger-text" class="truncate">Streetwear / Hoodie</span>
+                                <i data-lucide="chevron-down" id="category-chevron" class="w-4 h-4 shrink-0 transition-transform duration-150" aria-hidden="true"></i>
+                            </button>
+                            <ul id="category-listbox" role="listbox" tabindex="-1" aria-labelledby="p-category-label"
+                                class="hidden absolute z-30 left-0 right-0 mt-2 neo-dropdown-panel rounded-2xl p-2 space-y-1 max-h-64 overflow-y-auto">
+                                <li role="option" tabindex="-1" data-value="Jaket" data-label="Jaket (Outer)" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Jaket (Outer)</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                </li>
+                                <li role="option" tabindex="-1" data-value="Kemeja" data-label="Kemeja Tartan" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Kemeja Tartan</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                </li>
+                                <li role="option" tabindex="-1" data-value="Streetwear" data-label="Streetwear / Hoodie" aria-selected="true" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Streetwear / Hoodie</span><i data-lucide="check" class="w-4 h-4 check-icon" aria-hidden="true"></i>
+                                </li>
+                                <li role="option" tabindex="-1" data-value="Kaos" data-label="Kaos Vintage" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Kaos Vintage</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                </li>
+                                <li role="option" tabindex="-1" data-value="Celana" data-label="Celana Corduroy" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Celana Corduroy</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                </li>
+                                <li role="option" tabindex="-1" data-value="Aksesoris" data-label="Aksesoris / Topi" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Aksesoris / Topi</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                </li>
+                            </ul>
                         </div>
-                        <div class="space-y-1.5">
-                            <label for="p-size" class="font-black uppercase text-xs tracking-wider block">
-                                Ukuran <span class="text-brandRed">*</span>
-                            </label>
-                            <select id="p-size" name="ukuran" required class="neo-select w-full rounded-xl px-4 py-2.5 font-black text-xs cursor-pointer">
-                                <option value="L" selected>L (Large)</option>
-                                <option value="M">M (Medium)</option>
-                                <option value="XL">XL (Extra Large)</option>
-                                <option value="S">S (Small)</option>
-                                <option value="All Size">All Size</option>
-                            </select>
+
+                        <!-- Ukuran (Interactive Pill Group) -->
+                        <div class="space-y-2">
+                            <span id="p-size-label" class="font-black uppercase text-xs tracking-wider block">
+                                Ukuran <span class="text-brandRed" aria-hidden="true">*</span>
+                            </span>
+                            <input type="hidden" id="p-size" name="ukuran" value="L">
+                            <div id="size-group" role="radiogroup" aria-labelledby="p-size-label" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                                <button type="button" role="radio" aria-checked="false" data-value="S" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">S</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="M" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">M</button>
+                                <button type="button" role="radio" aria-checked="true" data-value="L" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">L</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="XL" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">XL</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="All Size" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide col-span-2 sm:col-span-1">All Size</button>
+                            </div>
                         </div>
-                        <div class="space-y-1.5">
-                            <label for="p-condition" class="font-black uppercase text-xs tracking-wider block">
-                                Kondisi <span class="text-brandRed">*</span>
-                            </label>
-                            <select id="p-condition" name="kondisi" required class="neo-select w-full rounded-xl px-4 py-2.5 font-black text-xs cursor-pointer">
-                                <option value="Sangat Baik" selected>Sangat Baik (9/10)</option>
-                                <option value="Baik">Baik (8/10)</option>
-                                <option value="Layak Pakai">Layak Pakai (7/10)</option>
-                            </select>
+
+                        <!-- Kondisi (Interactive Card Group) -->
+                        <div class="space-y-2">
+                            <span id="p-condition-label" class="font-black uppercase text-xs tracking-wider block">
+                                Kondisi Barang <span class="text-brandRed" aria-hidden="true">*</span>
+                            </span>
+                            <input type="hidden" id="p-condition" name="kondisi" value="Sangat Baik">
+                            <div id="condition-group" role="radiogroup" aria-labelledby="p-condition-label" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <button type="button" role="radio" aria-checked="true" data-value="Sangat Baik" class="neo-choice-btn rounded-xl px-3.5 py-2.5 font-black text-xs flex items-center justify-between sm:justify-center gap-2">
+                                    <span>Sangat Baik</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-black/10 text-[10px] font-black">9/10</span>
+                                </button>
+                                <button type="button" role="radio" aria-checked="false" data-value="Baik" class="neo-choice-btn rounded-xl px-3.5 py-2.5 font-black text-xs flex items-center justify-between sm:justify-center gap-2">
+                                    <span>Baik</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-black/10 text-[10px] font-black">8/10</span>
+                                </button>
+                                <button type="button" role="radio" aria-checked="false" data-value="Layak Pakai" class="neo-choice-btn rounded-xl px-3.5 py-2.5 font-black text-xs flex items-center justify-between sm:justify-center gap-2">
+                                    <span>Layak Pakai</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-black/10 text-[10px] font-black">7/10</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Unggah File Gambar / URL Foto -->
-                    <div class="space-y-1.5">
+                    <div class="space-y-2.5 p-4 bg-surfaceSoft/70 neo-border-sm rounded-2xl">
                         <label for="p-image-file" class="font-black uppercase text-xs tracking-wider block">
-                            Foto Produk (File atau URL) <span class="text-brandRed" aria-hidden="true">*</span>
+                            Foto Produk (File atau Tautan Gambar) <span class="text-brandRed" aria-hidden="true">*</span>
                         </label>
                         <input 
                             type="file" 
                             id="p-image-file" 
                             accept="image/png, image/jpeg, image/webp" 
-                            class="neo-input w-full px-3 py-2 rounded-xl font-bold text-xs cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-neoBlack file:text-xs file:font-black file:bg-brandRed file:text-white hover:file:bg-brandRedDark file:cursor-pointer"
+                            class="neo-input w-full px-3 py-2 rounded-xl font-bold text-xs cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-neoBlack file:text-xs file:font-black file:bg-brandRed file:text-white hover:file:bg-brandRedDark file:cursor-pointer bg-white"
                             aria-describedby="p-image-hint"
                         >
                         <input 
                             type="url" 
                             id="p-image-url" 
-                            placeholder="Atau tempel tautan foto langsung (Unsplash / Supabase URL)..."
-                            class="neo-input w-full px-4 py-2.5 rounded-xl font-bold text-xs"
+                            placeholder="Atau tempel tautan gambar langsung (Google Images, Pinterest, Unsplash, Supabase, dll.)..."
+                            class="neo-input w-full px-4 py-2.5 rounded-xl font-bold text-xs bg-white"
                         >
                         <input type="hidden" id="p-image" value="">
-                        <p id="p-image-hint" class="text-[11px] text-slate-600 font-semibold">Unggah file JPG/PNG/WebP (maks. 5MB) atau tempel tautan foto yang valid.</p>
+                        <p id="p-image-hint" class="text-[11px] text-slate-600 font-semibold leading-relaxed">
+                            Mendukung file JPG/PNG/WebP (maks. 5MB) atau tautan gambar langsung dari platform mana saja (klik kanan gambar → <strong>Salin Alamat Gambar</strong>).
+                        </p>
+                        <p id="p-image-status" class="hidden text-[11px] font-extrabold flex items-center gap-1.5"></p>
                         <div id="p-image-error" class="error-msg">
                             <span role="img" aria-label="Error">!</span>
-                            <span>Foto produk wajib diisi (pilih file gambar atau masukkan URL foto).</span>
+                            <span>Foto produk wajib diisi (pilih file gambar atau masukkan URL foto yang valid).</span>
                         </div>
                     </div>
 
@@ -589,6 +608,7 @@
                                     height="450" 
                                     loading="eager"
                                     fetchpriority="high"
+                                    referrerpolicy="no-referrer"
                                     class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 bg-slate-100"
                                 >
                                 <span id="preview-category-badge" class="absolute top-2.5 left-2.5 bg-surfaceSoft text-neoBlack text-[10px] font-black px-2 py-0.5 neo-border-sm rounded-md uppercase">
@@ -729,10 +749,152 @@
         nameInput.addEventListener('input', updatePreview);
         priceInput.addEventListener('input', updatePreview);
         descInput.addEventListener('input', updatePreview);
-        ['p-category', 'p-size', 'p-condition'].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.addEventListener('change', updatePreview);
+
+        // Custom Accessible Neo-Brutalist Dropdown (Kategori)
+        const categoryWrap = document.getElementById('category-dropdown-wrap');
+        const categoryInput = document.getElementById('p-category');
+        const categoryTrigger = document.getElementById('category-trigger');
+        const categoryTriggerText = document.getElementById('category-trigger-text');
+        const categoryChevron = document.getElementById('category-chevron');
+        const categoryListbox = document.getElementById('category-listbox');
+        const categoryOptions = Array.from(categoryListbox.querySelectorAll('[role="option"]'));
+
+        function setCategoryValue(value) {
+            let matched = categoryOptions.find((opt) => opt.dataset.value === value);
+            if (!matched && value) {
+                const li = document.createElement('li');
+                li.setAttribute('role', 'option');
+                li.setAttribute('tabindex', '-1');
+                li.dataset.value = value;
+                li.dataset.label = value;
+                li.setAttribute('aria-selected', 'false');
+                li.className = 'neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2';
+                li.innerHTML = `<span></span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>`;
+                li.querySelector('span').textContent = value;
+                li.addEventListener('click', () => { setCategoryValue(value); closeCategoryMenu(true); });
+                categoryListbox.appendChild(li);
+                categoryOptions.push(li);
+                lucide.createIcons();
+                matched = li;
+            }
+            if (!matched) matched = categoryOptions[0];
+            categoryInput.value = matched.dataset.value;
+            categoryTriggerText.textContent = matched.dataset.label || matched.dataset.value;
+            categoryOptions.forEach((opt) => {
+                const isSel = opt === matched;
+                opt.setAttribute('aria-selected', String(isSel));
+                const icon = opt.querySelector('.check-icon');
+                if (icon) icon.classList.toggle('hidden', !isSel);
+            });
+            updatePreview();
+        }
+
+        function openCategoryMenu() {
+            categoryListbox.classList.remove('hidden');
+            categoryTrigger.setAttribute('aria-expanded', 'true');
+            if (categoryChevron) categoryChevron.classList.add('rotate-180');
+            const active = categoryOptions.find((o) => o.getAttribute('aria-selected') === 'true') || categoryOptions[0];
+            if (active) active.focus();
+        }
+
+        function closeCategoryMenu(restoreFocus = false) {
+            categoryListbox.classList.add('hidden');
+            categoryTrigger.setAttribute('aria-expanded', 'false');
+            if (categoryChevron) categoryChevron.classList.remove('rotate-180');
+            if (restoreFocus) categoryTrigger.focus();
+        }
+
+        categoryTrigger.addEventListener('click', () => {
+            const isOpen = categoryTrigger.getAttribute('aria-expanded') === 'true';
+            if (isOpen) closeCategoryMenu();
+            else openCategoryMenu();
         });
+
+        categoryTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openCategoryMenu();
+            }
+        });
+
+        categoryOptions.forEach((opt, idx) => {
+            opt.addEventListener('click', () => {
+                setCategoryValue(opt.dataset.value);
+                closeCategoryMenu(true);
+            });
+            opt.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    categoryOptions[(idx + 1) % categoryOptions.length].focus();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    categoryOptions[(idx - 1 + categoryOptions.length) % categoryOptions.length].focus();
+                } else if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setCategoryValue(opt.dataset.value);
+                    closeCategoryMenu(true);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeCategoryMenu(true);
+                }
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (categoryWrap && !categoryWrap.contains(e.target)) closeCategoryMenu();
+        });
+
+        // Interactive Neo-Brutalist Radiogroup (Ukuran & Kondisi)
+        function setupChoiceGroup(groupId, hiddenInputId) {
+            const group = document.getElementById(groupId);
+            const hidden = document.getElementById(hiddenInputId);
+            if (!group || !hidden) return { setValue: () => {} };
+
+            const setValue = (val) => {
+                const buttons = Array.from(group.querySelectorAll('[role="radio"]'));
+                let matched = buttons.find((b) => b.dataset.value === val);
+                if (!matched && val) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('role', 'radio');
+                    btn.dataset.value = val;
+                    btn.className = 'neo-choice-btn rounded-xl px-3 py-2 font-black text-xs';
+                    btn.textContent = val;
+                    btn.addEventListener('click', () => setValue(val));
+                    group.appendChild(btn);
+                    buttons.push(btn);
+                    matched = btn;
+                }
+                if (!matched) return;
+                hidden.value = matched.dataset.value;
+                buttons.forEach((b) => b.setAttribute('aria-checked', String(b === matched)));
+                updatePreview();
+            };
+
+            group.querySelectorAll('[role="radio"]').forEach((btn) => {
+                btn.addEventListener('click', () => setValue(btn.dataset.value));
+            });
+
+            return { setValue };
+        }
+
+        const sizeControl = setupChoiceGroup('size-group', 'p-size');
+        const conditionControl = setupChoiceGroup('condition-group', 'p-condition');
+
+        const imageStatusEl = document.getElementById('p-image-status');
+        function setImageStatus(text, tone) {
+            if (!imageStatusEl) return;
+            if (!text) {
+                imageStatusEl.classList.add('hidden');
+                imageStatusEl.textContent = '';
+                return;
+            }
+            imageStatusEl.className = `text-[11px] font-extrabold flex items-center gap-1.5 ${
+                tone === 'success' ? 'text-accentGreen' : tone === 'error' ? 'text-brandRed' : 'text-slate-600'
+            }`;
+            imageStatusEl.textContent = text;
+            imageStatusEl.classList.remove('hidden');
+        }
 
         imageFileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
@@ -750,6 +912,7 @@
                 previewImg.src = evt.target.result;
                 imageHiddenInput.value = evt.target.result;
                 if (imageErrorEl) imageErrorEl.classList.remove('is-visible');
+                setImageStatus('File gambar siap diunggah.', 'success');
                 updatePreview();
                 showToast('Foto produk berhasil dimuat ke pratinjau.', 'success');
             };
@@ -827,18 +990,34 @@
             }, 3500);
         }
 
+        let urlVerifyToken = 0;
         if (imageUrlInput) {
             imageUrlInput.addEventListener('input', function() {
                 const urlVal = imageUrlInput.value.trim();
+                const currentToken = ++urlVerifyToken;
                 if (urlVal) {
                     imageFileInput.value = '';
-                    previewImg.src = urlVal;
                     imageHiddenInput.value = urlVal;
                     if (imageErrorEl) imageErrorEl.classList.remove('is-visible');
-                    updatePreview();
+                    setImageStatus('Memeriksa tautan gambar...', 'info');
+                    const probe = new Image();
+                    probe.referrerPolicy = 'no-referrer';
+                    probe.onload = () => {
+                        if (currentToken !== urlVerifyToken) return;
+                        previewImg.src = urlVal;
+                        setImageStatus('Tautan gambar valid dan berhasil dimuat.', 'success');
+                        updatePreview();
+                    };
+                    probe.onerror = () => {
+                        if (currentToken !== urlVerifyToken) return;
+                        previewImg.src = DEFAULT_PREVIEW_SVG;
+                        setImageStatus('Gagal memuat gambar — pastikan salin alamat gambar langsung (Copy Image Address), bukan tautan halaman.', 'error');
+                    };
+                    probe.src = urlVal;
                 } else if (!imageFileInput.files.length) {
                     imageHiddenInput.value = '';
                     previewImg.src = DEFAULT_PREVIEW_SVG;
+                    setImageStatus('', 'info');
                 }
             });
         }
@@ -978,6 +1157,10 @@
                 if (res.status === 201 || res.ok) {
                     showToast(`Sukses! "${payload.nama_produk}" berhasil ditambahkan ke database!`, 'success');
                     form.reset();
+                    setCategoryValue('Streetwear');
+                    sizeControl.setValue('L');
+                    conditionControl.setValue('Sangat Baik');
+                    setImageStatus('', 'info');
                     imageHiddenInput.value = '';
                     previewImg.src = DEFAULT_PREVIEW_SVG;
                     updatePreview();
