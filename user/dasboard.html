@@ -220,15 +220,15 @@
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Program Tebar Cinta: Bantuan Balita</span>
                     <span aria-hidden="true">•</span>
-                    <span>100% Keuntungan Penjualan Disalurkan untuk Kebutuhan Gizi</span>
+                    <span>100% Hasil Penjualan Disalurkan untuk Kebutuhan Gizi</span>
                     <span aria-hidden="true">•</span>
-                    <span>Koleksi Eksklusif COMITHRIFT & Karya Kreator Relawan</span>
+                    <span>Koleksi Preloved COMITHRIFT &amp; Karya Relawan</span>
                     <span aria-hidden="true">•</span>
                     <span>Program Tebar Cinta: Bantuan Balita</span>
                     <span aria-hidden="true">•</span>
-                    <span>100% Keuntungan Penjualan Disalurkan untuk Kebutuhan Gizi</span>
+                    <span>100% Hasil Penjualan Disalurkan untuk Kebutuhan Gizi</span>
                     <span aria-hidden="true">•</span>
-                    <span>Koleksi Eksklusif COMITHRIFT & Karya Kreator Relawan</span>
+                    <span>Koleksi Preloved COMITHRIFT &amp; Karya Relawan</span>
                 </div>
             </div>
             <!-- Pause/Resume Control (WCAG 2.2.2 Compliance) -->
@@ -279,8 +279,8 @@
                     aria-label="Lihat Keranjang Belanja">
                     <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
                     <span id="cart-badge"
-                        class="absolute -top-2 -right-2 bg-brandRed text-white text-[11px] font-black w-5 h-5 rounded-full neo-border-sm flex items-center justify-center">
-                        2
+                        class="hidden absolute -top-2 -right-2 bg-brandRed text-white text-[11px] font-black w-5 h-5 rounded-full neo-border-sm flex items-center justify-center">
+                        0
                     </span>
                 </a>
 
@@ -408,7 +408,7 @@
                         Belanja Sambil Berbagi Kasih
                     </h1>
                     <p class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">
-                        Setiap pembelian karya dan produk streetwear dari COMITHRIFT secara langsung mendanai penyediaan
+                        Setiap pembelian pakaian preloved dan karya relawan dari COMITHRIFT secara langsung mendanai penyediaan
                         gizi balita serta bantuan rutin bagi anak-anak yang membutuhkan.
                     </p>
                     <div class="pt-2 flex flex-wrap gap-3">
@@ -425,7 +425,7 @@
                         <a href="#transparansi-section"
                             class="px-5 py-3.5 bg-white text-neoBlack font-black neo-btn rounded-xl uppercase tracking-wider text-xs sm:text-sm flex items-center gap-2 min-h-[48px]">
                             <i data-lucide="bar-chart-3" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
-                            <span>Transparansi Kas</span>
+                            <span>Transparansi Donasi</span>
                         </a>
                     </div>
                 </div>
@@ -596,7 +596,7 @@
                             <i data-lucide="wallet" class="w-4 h-4 text-amber-800" aria-hidden="true"></i>
                         </div>
                         <p id="stat-donasi-saldo" class="text-2xl sm:text-3xl font-black text-amber-800">Memuat...</p>
-                        <p class="text-[11px] font-bold text-amber-900">Kas aktif menunggu jadwal penyaluran</p>
+                        <p class="text-[11px] font-bold text-amber-900">Dana donasi aktif menunggu jadwal penyaluran</p>
                     </div>
 
                     <div class="bg-white neo-card rounded-2xl p-5 space-y-2">
@@ -628,7 +628,7 @@
                         <div class="pt-2 border-t-2 border-slate-100 text-[11px] font-bold text-slate-600 space-y-1">
                             <p>Aturan transparansi:</p>
                             <p>1. Hanya transaksi berstatus dibayar/selesai yang dihitung.</p>
-                            <p>2. Setiap pengeluaran kas wajib dicatat dengan nominal dan keterangan.</p>
+                            <p>2. Setiap penyaluran dana donasi wajib dicatat dengan nominal dan keterangan.</p>
                         </div>
                     </aside>
 
@@ -774,8 +774,15 @@
 
         const toastRegion = document.getElementById('toast-region');
         const cartBadge = document.getElementById('cart-badge');
-        let cartCount = 2;
+        let cartCount = 0;
         let selectedDonationAmount = 50000;
+
+        function renderCartBadge(count) {
+            cartCount = Number(count) || 0;
+            if (!cartBadge) return;
+            cartBadge.textContent = String(cartCount);
+            cartBadge.classList.toggle('hidden', cartCount <= 0);
+        }
 
         // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
         const marqueeWrapper = document.getElementById('marquee-wrapper');
@@ -907,14 +914,22 @@
                 if (stored) {
                     const items = JSON.parse(stored);
                     if (Array.isArray(items)) {
-                        cartCount = items.reduce((acc, i) => acc + (i.qty || 1), 0);
-                        if (cartBadge) cartBadge.textContent = cartCount;
+                        const total = items.reduce((acc, i) => acc + (i.qty || 1), 0);
+                        renderCartBadge(total);
+                        return;
                     }
                 }
+                renderCartBadge(0);
             } catch (e) {
                 console.warn(e);
+                renderCartBadge(0);
             }
         }
+
+        window.addEventListener('pageshow', initCartBadge);
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cartItems') initCartBadge();
+        });
 
         // Ambil Produk Tersedia dari Backend
         async function loadFeaturedProducts() {
@@ -1025,8 +1040,7 @@
             }
 
             localStorage.setItem('cartItems', JSON.stringify(cart));
-            cartCount = cart.reduce((acc, i) => acc + (i.qty || 1), 0);
-            if (cartBadge) cartBadge.textContent = cartCount;
+            renderCartBadge(cart.reduce((acc, i) => acc + (i.qty || 1), 0));
 
             showToast(`"${product.nama_produk}" dimasukkan ke keranjang!`, 'success');
         }
