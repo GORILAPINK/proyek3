@@ -455,38 +455,47 @@
                     <!-- Kategori, Ukuran & Kondisi Pakaian (Interactive Neo-Brutalist Controls) -->
                     <div class="space-y-5">
                         <!-- Kategori (Custom Accessible Neo-Brutalist Dropdown) -->
-                        <div class="space-y-1.5 relative" id="category-dropdown-wrap">
+                        <div class="space-y-2 relative" id="category-dropdown-wrap">
                             <label id="p-category-label" class="font-black uppercase text-xs tracking-wider block">
                                 Kategori Produk <span class="text-brandRed" aria-hidden="true">*</span>
                             </label>
-                            <input type="hidden" id="p-category" name="kategori" value="Streetwear">
+                            <input type="hidden" id="p-category" name="kategori" value="Kaos">
                             <button type="button" id="category-trigger"
                                 class="neo-dropdown-trigger w-full rounded-xl px-4 py-3 font-black text-sm flex items-center justify-between gap-3 text-left"
                                 aria-haspopup="listbox" aria-expanded="false" aria-labelledby="p-category-label category-trigger-text">
-                                <span id="category-trigger-text" class="truncate">Streetwear / Hoodie</span>
+                                <span id="category-trigger-text" class="truncate">Kaos</span>
                                 <i data-lucide="chevron-down" id="category-chevron" class="w-4 h-4 shrink-0 transition-transform duration-150" aria-hidden="true"></i>
                             </button>
                             <ul id="category-listbox" role="listbox" tabindex="-1" aria-labelledby="p-category-label"
                                 class="hidden absolute z-30 left-0 right-0 mt-2 neo-dropdown-panel rounded-2xl p-2 space-y-1 max-h-64 overflow-y-auto">
-                                <li role="option" tabindex="-1" data-value="Jaket" data-label="Jaket (Outer)" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
-                                    <span>Jaket (Outer)</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                <li role="option" tabindex="-1" data-value="Jaket" data-label="Jaket &amp; Outer" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Jaket &amp; Outer</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
                                 </li>
-                                <li role="option" tabindex="-1" data-value="Kemeja" data-label="Kemeja Tartan" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
-                                    <span>Kemeja Tartan</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                <li role="option" tabindex="-1" data-value="Kemeja" data-label="Kemeja" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Kemeja</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
                                 </li>
-                                <li role="option" tabindex="-1" data-value="Streetwear" data-label="Streetwear / Hoodie" aria-selected="true" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
-                                    <span>Streetwear / Hoodie</span><i data-lucide="check" class="w-4 h-4 check-icon" aria-hidden="true"></i>
+                                <li role="option" tabindex="-1" data-value="Kaos" data-label="Kaos" aria-selected="true" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Kaos</span><i data-lucide="check" class="w-4 h-4 check-icon" aria-hidden="true"></i>
                                 </li>
-                                <li role="option" tabindex="-1" data-value="Kaos" data-label="Kaos Vintage" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
-                                    <span>Kaos Vintage</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                <li role="option" tabindex="-1" data-value="Sweater &amp; Hoodie" data-label="Sweater &amp; Hoodie" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Sweater &amp; Hoodie</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
                                 </li>
-                                <li role="option" tabindex="-1" data-value="Celana" data-label="Celana Corduroy" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
-                                    <span>Celana Corduroy</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                <li role="option" tabindex="-1" data-value="Celana &amp; Rok" data-label="Celana &amp; Rok" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Celana &amp; Rok</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
                                 </li>
-                                <li role="option" tabindex="-1" data-value="Aksesoris" data-label="Aksesoris / Topi" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
-                                    <span>Aksesoris / Topi</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                <li role="option" tabindex="-1" data-value="Aksesoris" data-label="Aksesoris" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Aksesoris</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
+                                </li>
+                                <li role="option" tabindex="-1" data-value="Lainnya" data-label="Lainnya" aria-selected="false" class="neo-dropdown-option px-3.5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-between gap-2">
+                                    <span>Lainnya</span><i data-lucide="check" class="w-4 h-4 hidden check-icon" aria-hidden="true"></i>
                                 </li>
                             </ul>
+                            <div id="custom-category-wrap" class="hidden pt-1">
+                                <label for="p-category-custom" class="sr-only">Tulis nama kategori lainnya (opsional)</label>
+                                <input type="text" id="p-category-custom" maxlength="40" autocomplete="off"
+                                    placeholder="Tulis kategori spesifik jika perlu (cth. Tas, Sepatu, Dress) — opsional..."
+                                    class="neo-input w-full px-4 py-2.5 rounded-xl font-bold text-xs bg-white">
+                            </div>
                         </div>
 
                         <!-- Ukuran (Interactive Pill Group) -->
@@ -495,12 +504,19 @@
                                 Ukuran <span class="text-brandRed" aria-hidden="true">*</span>
                             </span>
                             <input type="hidden" id="p-size" name="ukuran" value="L">
-                            <div id="size-group" role="radiogroup" aria-labelledby="p-size-label" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-                                <button type="button" role="radio" aria-checked="false" data-value="S" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">S</button>
-                                <button type="button" role="radio" aria-checked="false" data-value="M" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">M</button>
-                                <button type="button" role="radio" aria-checked="true" data-value="L" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">L</button>
-                                <button type="button" role="radio" aria-checked="false" data-value="XL" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide">XL</button>
-                                <button type="button" role="radio" aria-checked="false" data-value="All Size" class="neo-choice-btn rounded-xl px-3 py-2 font-black text-xs uppercase tracking-wide col-span-2 sm:col-span-1">All Size</button>
+                            <div id="size-group" role="radiogroup" aria-labelledby="p-size-label" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <button type="button" role="radio" aria-checked="false" data-value="S" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">S</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="M" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">M</button>
+                                <button type="button" role="radio" aria-checked="true" data-value="L" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">L</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="XL" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">XL</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="All Size" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">All Size</button>
+                                <button type="button" role="radio" aria-checked="false" data-value="Lainnya" class="neo-choice-btn rounded-xl px-3 py-2.5 font-black text-xs uppercase tracking-wide whitespace-nowrap flex items-center justify-center">Lainnya</button>
+                            </div>
+                            <div id="custom-size-wrap" class="hidden pt-1">
+                                <label for="p-size-custom" class="sr-only">Tulis ukuran lainnya (opsional)</label>
+                                <input type="text" id="p-size-custom" maxlength="20" autocomplete="off"
+                                    placeholder="Tulis ukuran khusus (cth. XXL, XXXL, 42) — opsional..."
+                                    class="neo-input w-full px-4 py-2.5 rounded-xl font-bold text-xs bg-white">
                             </div>
                         </div>
 
@@ -616,7 +632,7 @@
                                     class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 bg-slate-100"
                                 >
                                 <span id="preview-category-badge" class="absolute top-2.5 left-2.5 bg-surfaceSoft text-neoBlack text-[10px] font-black px-2 py-0.5 neo-border-sm rounded-md uppercase">
-                                    Streetwear
+                                    Kaos
                                 </span>
                             </div>
                             <div class="p-4 sm:p-5 space-y-3">
@@ -778,6 +794,26 @@
         const categoryChevron = document.getElementById('category-chevron');
         const categoryListbox = document.getElementById('category-listbox');
         const categoryOptions = Array.from(categoryListbox.querySelectorAll('[role="option"]'));
+        const customCategoryWrap = document.getElementById('custom-category-wrap');
+        const customCategoryInput = document.getElementById('p-category-custom');
+
+        function syncCustomCategoryVisibility(selectedValue) {
+            if (!customCategoryWrap || !customCategoryInput) return;
+            const isOther = selectedValue === 'Lainnya';
+            customCategoryWrap.classList.toggle('hidden', !isOther);
+            if (!isOther) {
+                customCategoryInput.value = '';
+            }
+        }
+
+        if (customCategoryInput) {
+            customCategoryInput.addEventListener('input', () => {
+                if (categoryTriggerText && categoryTriggerText.textContent === 'Lainnya') {
+                    categoryInput.value = customCategoryInput.value.trim() || 'Lainnya';
+                    updatePreview();
+                }
+            });
+        }
 
         function setCategoryValue(value) {
             let matched = categoryOptions.find((opt) => opt.dataset.value === value);
@@ -798,7 +834,10 @@
                 matched = li;
             }
             if (!matched) matched = categoryOptions[0];
-            categoryInput.value = matched.dataset.value;
+            syncCustomCategoryVisibility(matched.dataset.value);
+            categoryInput.value = (matched.dataset.value === 'Lainnya' && customCategoryInput && customCategoryInput.value.trim())
+                ? customCategoryInput.value.trim()
+                : matched.dataset.value;
             categoryTriggerText.textContent = matched.dataset.label || matched.dataset.value;
             categoryOptions.forEach((opt) => {
                 const isSel = opt === matched;
@@ -865,15 +904,41 @@
         });
 
         // Interactive Neo-Brutalist Radiogroup (Ukuran & Kondisi)
-        function setupChoiceGroup(groupId, hiddenInputId) {
+        function setupChoiceGroup(groupId, hiddenInputId, customWrapId = null, customInputId = null) {
             const group = document.getElementById(groupId);
             const hidden = document.getElementById(hiddenInputId);
+            const customWrap = customWrapId ? document.getElementById(customWrapId) : null;
+            const customInput = customInputId ? document.getElementById(customInputId) : null;
             if (!group || !hidden) return { setValue: () => {} };
+
+            const syncCustom = (selectedVal) => {
+                if (!customWrap || !customInput) return;
+                const isOther = selectedVal === 'Lainnya';
+                customWrap.classList.toggle('hidden', !isOther);
+                if (!isOther) customInput.value = '';
+            };
+
+            if (customInput) {
+                customInput.addEventListener('input', () => {
+                    const otherBtn = group.querySelector('[role="radio"][data-value="Lainnya"]');
+                    if (otherBtn && otherBtn.getAttribute('aria-checked') === 'true') {
+                        hidden.value = customInput.value.trim() || 'Lainnya';
+                        updatePreview();
+                    }
+                });
+            }
 
             const setValue = (val) => {
                 const buttons = Array.from(group.querySelectorAll('[role="radio"]'));
                 let matched = buttons.find((b) => b.dataset.value === val);
-                if (!matched && val) {
+                if (!matched && val && customWrap && customInput) {
+                    const otherBtn = buttons.find((b) => b.dataset.value === 'Lainnya');
+                    if (otherBtn) {
+                        matched = otherBtn;
+                        customWrap.classList.remove('hidden');
+                        customInput.value = val;
+                    }
+                } else if (!matched && val) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.setAttribute('role', 'radio');
@@ -886,7 +951,12 @@
                     matched = btn;
                 }
                 if (!matched) return;
-                hidden.value = matched.dataset.value;
+                if (matched.dataset.value !== 'Lainnya' || matched.dataset.value === val) {
+                    syncCustom(matched.dataset.value);
+                }
+                hidden.value = (matched.dataset.value === 'Lainnya' && customInput && customInput.value.trim())
+                    ? customInput.value.trim()
+                    : matched.dataset.value;
                 buttons.forEach((b) => b.setAttribute('aria-checked', String(b === matched)));
                 updatePreview();
             };
@@ -898,7 +968,7 @@
             return { setValue };
         }
 
-        const sizeControl = setupChoiceGroup('size-group', 'p-size');
+        const sizeControl = setupChoiceGroup('size-group', 'p-size', 'custom-size-wrap', 'p-size-custom');
         const conditionControl = setupChoiceGroup('condition-group', 'p-condition');
 
         const imageStatusEl = document.getElementById('p-image-status');
