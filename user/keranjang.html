@@ -372,21 +372,37 @@
         const summarySubtotal = document.getElementById('summary-subtotal');
         const summaryTotal = document.getElementById('summary-total');
 
-        // Ambil data keranjang riil dari localStorage
+        // Ambil data keranjang riil dari localStorage (normalisasi stok unik: maks 1 pcs per produk)
         let cartItems = [];
         try {
             const stored = localStorage.getItem('cartItems');
             if (stored) {
                 const parsed = JSON.parse(stored);
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    cartItems = parsed.map(item => ({
-                        id: item.id_produk || item.id || 1,
-                        id_produk: item.id_produk || item.id || 1,
-                        name: item.nama_produk || item.name || "Pakaian Thrift",
-                        price: Number(item.harga || item.price || 0),
-                        qty: item.qty || 1,
-                        image: item.image || item.foto || "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600"
-                    }));
+                    const seenIds = new Set();
+                    let needsSync = false;
+                    parsed.forEach(item => {
+                        const prodId = Number(item.id_produk || item.id || 0);
+                        if (!prodId || seenIds.has(prodId)) {
+                            needsSync = true;
+                            return;
+                        }
+                        seenIds.add(prodId);
+                        if (Number(item.qty || 1) !== 1) needsSync = true;
+                        cartItems.push({
+                            id: prodId,
+                            id_produk: prodId,
+                            name: item.nama_produk || item.name || "Pakaian Thrift",
+                            nama_produk: item.nama_produk || item.name || "Pakaian Thrift",
+                            price: Number(item.harga || item.price || 0),
+                            harga: Number(item.harga || item.price || 0),
+                            qty: 1,
+                            image: item.image || item.foto || "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600"
+                        });
+                    });
+                    if (needsSync) {
+                        localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                    }
                 }
             }
         } catch (e) {
@@ -416,7 +432,7 @@
                 el.innerHTML = `
                     <div class="flex items-center gap-4 w-full sm:w-auto">
                         <div class="w-20 h-20 bg-surfaceSoft neo-border rounded-xl overflow-hidden shrink-0">
-                            <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600'" class="w-full h-full object-cover">
+                            <img src="${item.image}" referrerpolicy="no-referrer" alt="${item.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600'" class="w-full h-full object-cover">
                         </div>
                         <div class="space-y-1">
                             <h3 class="font-black text-sm sm:text-base uppercase tracking-tight">${item.name}</h3>
@@ -424,21 +440,19 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-5 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
-                        <!-- Qty Controls -->
-                        <div class="flex items-center gap-1.5 bg-surfaceSoft neo-border-sm rounded-xl p-1">
-                            <button type="button" onclick="changeQty(${item.id}, -1)" class="w-8 h-8 bg-white neo-border-sm rounded-lg font-black flex items-center justify-center hover:bg-slate-200" aria-label="Kurangi jumlah">-</button>
-                            <span class="w-8 text-center font-black text-xs">${item.qty}</span>
-                            <button type="button" onclick="changeQty(${item.id}, 1)" class="w-8 h-8 bg-white neo-border-sm rounded-lg font-black flex items-center justify-center hover:bg-slate-200" aria-label="Tambah jumlah">+</button>
-                        </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+                        <!-- Badge Stok Unik 1 Pcs -->
+                        <span class="px-3 py-1.5 bg-surfaceSoft neo-border-sm rounded-xl font-black text-[11px] uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                            1 pcs • Stok Unik
+                        </span>
 
                         <!-- Subtotal Item -->
                         <div class="text-right min-w-[90px]">
-                            <span class="font-black text-sm text-brandRed">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</span>
+                            <span class="font-black text-sm text-brandRed">Rp ${item.price.toLocaleString('id-ID')}</span>
                         </div>
 
                         <!-- Hapus Button -->
-                        <button type="button" onclick="removeItem(${item.id}, '${item.name}')" class="p-2 text-slate-400 hover:text-brandRed transition-colors" aria-label="Hapus item">
+                        <button type="button" onclick="removeItem(${item.id}, '${item.name.replace(/'/g, "\\'")}')" class="p-2 text-slate-500 hover:text-brandRed transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Hapus item">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -450,18 +464,6 @@
             lucide.createIcons();
         }
 
-        function changeQty(id, delta) {
-            const item = cartItems.find(i => i.id === id);
-            if (!item) return;
-            item.qty += delta;
-            if (item.qty <= 0) {
-                removeItem(id, item.name);
-                return;
-            }
-            saveCart();
-            renderCart();
-        }
-
         function removeItem(id, name) {
             cartItems = cartItems.filter(i => i.id !== id);
             saveCart();
@@ -470,7 +472,7 @@
         }
 
         function updateSummary() {
-            const subtotal = cartItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
+            const subtotal = cartItems.reduce((acc, i) => acc + i.price, 0);
             summarySubtotal.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
             summaryTotal.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
         }

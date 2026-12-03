@@ -425,6 +425,20 @@
             renderProducts(productsData);
         }
 
+        function getCartItems() {
+            try {
+                const stored = localStorage.getItem('cartItems');
+                const parsed = stored ? JSON.parse(stored) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function isProductInCart(id) {
+            return getCartItems().some(i => Number(i.id_produk || i.id) === Number(id));
+        }
+
         function renderProducts(list) {
             productGrid.innerHTML = '';
             if (list.length === 0) {
@@ -434,12 +448,23 @@
             noResults.classList.add('hidden');
 
             list.forEach(p => {
+                const inCart = isProductInCart(p.id_produk || p.id);
+                const actionHtml = inCart
+                    ? `<a href="keranjang.html" class="w-full py-2.5 bg-emerald-50 text-emerald-900 neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 min-h-[44px]">
+                            <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
+                            <span>Di Keranjang</span>
+                        </a>`
+                    : `<button type="button" onclick="addToCartById(${p.id})" class="w-full py-2.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 min-h-[44px]">
+                            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                            <span>Keranjang</span>
+                        </button>`;
+
                 const card = document.createElement('article');
                 card.className = "bg-white neo-card rounded-2xl overflow-hidden flex flex-col justify-between product-hover";
                 card.innerHTML = `
                     <div>
                         <div class="relative w-full aspect-[4/3] bg-surfaceSoft overflow-hidden neo-border border-t-0 border-x-0 cursor-pointer" onclick="openDetailModal(${p.id})">
-                            <img src="${p.image}" alt="Foto ${p.name}" width="600" height="450" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600'" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
+                            <img src="${p.image}" referrerpolicy="no-referrer" alt="Foto ${p.name}" width="600" height="450" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600'" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
                             <span class="absolute top-2.5 left-2.5 bg-surfaceSoft text-neoBlack text-[10px] font-black px-2 py-0.5 neo-border-sm rounded-md uppercase">
                                 ${p.category}
                             </span>
@@ -451,10 +476,7 @@
                         </div>
                     </div>
                     <div class="p-4 pt-0">
-                        <button type="button" onclick="addToCartById(${p.id})" class="w-full py-2.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 min-h-[44px]">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Keranjang</span>
-                        </button>
+                        ${actionHtml}
                     </div>
                 `;
                 productGrid.appendChild(card);
@@ -465,6 +487,9 @@
         // Jalankan pemuatan data saat halaman siap
         document.addEventListener('DOMContentLoaded', () => {
             loadProductsFromBackend();
+        });
+        window.addEventListener('pageshow', () => {
+            if (productsData.length > 0) filterProducts();
         });
 
         // Filter Products
@@ -491,10 +516,18 @@
             document.getElementById('modal-product-desc').textContent = product.desc;
 
             const addBtn = document.getElementById('modal-add-cart-btn');
-            addBtn.onclick = () => {
-                addToCartById(product.id);
-                closeDetailModal();
-            };
+            const productId = product.id_produk || product.id;
+            if (isProductInCart(productId)) {
+                addBtn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i><span>Sudah di Keranjang (Lihat)</span>`;
+                addBtn.onclick = () => { window.location.href = 'keranjang.html'; };
+            } else {
+                addBtn.innerHTML = `<i data-lucide="shopping-bag" class="w-4 h-4"></i><span>+ Tambah ke Keranjang</span>`;
+                addBtn.onclick = () => {
+                    addToCartById(product.id);
+                    closeDetailModal();
+                };
+            }
+            lucide.createIcons();
 
             detailModal.classList.remove('opacity-0', 'pointer-events-none');
             detailModal.classList.add('opacity-100');
@@ -510,37 +543,32 @@
             if (e.key === 'Escape') closeDetailModal();
         });
 
-        // Tambah ke Keranjang & Simpan ke LocalStorage untuk Sinkronisasi Checkout
+        // Tambah ke Keranjang & Simpan ke LocalStorage (Stok Unik 1 Pcs)
         function addToCartById(id) {
             const product = productsData.find(p => p.id === id);
             if (!product) return;
 
-            let cart = [];
-            try {
-                const stored = localStorage.getItem('cartItems');
-                if (stored) cart = JSON.parse(stored) || [];
-            } catch (e) {
-                cart = [];
+            const cart = getCartItems();
+            const productId = product.id_produk || product.id;
+            const existing = cart.find(i => Number(i.id_produk || i.id) === Number(productId));
+            if (existing) {
+                showToast(`"${product.name}" sudah ada di keranjang (stok unik 1 pcs).`, 'info');
+                return;
             }
 
-            const productId = product.id_produk || product.id;
-            const existing = cart.find(i => (i.id_produk === productId || i.id === productId));
-            if (existing) {
-                existing.qty = (existing.qty || 1) + 1;
-            } else {
-                cart.push({
-                    id: productId,
-                    id_produk: productId,
-                    name: product.name,
-                    nama_produk: product.name,
-                    price: product.price,
-                    harga: product.price,
-                    qty: 1,
-                    image: product.image
-                });
-            }
+            cart.push({
+                id: productId,
+                id_produk: productId,
+                name: product.name,
+                nama_produk: product.name,
+                price: product.price,
+                harga: product.price,
+                qty: 1,
+                image: product.image
+            });
 
             localStorage.setItem('cartItems', JSON.stringify(cart));
+            filterProducts();
             showToast(`"${product.name}" dimasukkan ke keranjang! Siap checkout.`, 'success');
         }
 
