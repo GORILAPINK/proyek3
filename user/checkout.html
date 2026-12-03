@@ -335,6 +335,14 @@
                 donasi.</p>
         </header>
 
+        <!-- BANNER STATUS OFFLINE -->
+        <div id="offline-banner" class="hidden bg-amber-100 neo-card rounded-2xl p-4 flex items-center gap-3" role="status" aria-live="polite">
+            <i data-lucide="wifi-off" class="w-5 h-5 text-amber-900 shrink-0" aria-hidden="true"></i>
+            <p class="text-xs sm:text-sm font-bold text-amber-950">
+                Koneksi internet terputus. Pastikan koneksi aktif sebelum melanjutkan ke pembayaran.
+            </p>
+        </div>
+
         <form id="checkout-form" novalidate onsubmit="processPayment(event)"
             class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -359,7 +367,7 @@
                             Nama Penerima <span class="text-brandRed" aria-hidden="true">*</span>
                         </label>
                         <input type="text" id="buyer-name" name="buyer_name" required minlength="3" autocomplete="name"
-                            value="Budi Santoso" class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm"
+                            placeholder="Masukkan nama lengkap penerima" class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm"
                             aria-describedby="buyer-name-error" data-error="buyer-name-error">
                         <div id="buyer-name-error" class="error-msg">
                             <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
@@ -373,7 +381,7 @@
                             Nomor WhatsApp <span class="text-brandRed" aria-hidden="true">*</span>
                         </label>
                         <input type="tel" id="buyer-phone" name="buyer_phone" required minlength="9" autocomplete="tel"
-                            value="081234567890" class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm"
+                            placeholder="cth. 081234567890" class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm"
                             aria-describedby="buyer-phone-error" data-error="buyer-phone-error">
                         <div id="buyer-phone-error" class="error-msg">
                             <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
@@ -407,9 +415,10 @@
                         </label>
                         <textarea id="buyer-address" name="buyer_address" rows="3" required minlength="10"
                             autocomplete="street-address"
+                            placeholder="Masukkan alamat lengkap pengiriman (jalan, nomor rumah, RT/RW, kota)..."
                             class="neo-input w-full px-4 py-3 rounded-xl font-bold text-sm leading-relaxed"
                             aria-describedby="buyer-address-error"
-                            data-error="buyer-address-error">Jl. Kasih Sejahtera No. 42, RT 02/RW 05, Jakarta Selatan</textarea>
+                            data-error="buyer-address-error"></textarea>
                         <div id="buyer-address-error" class="error-msg">
                             <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
                             <span>Alamat pengiriman lengkap wajib diisi (minimal 10 karakter).</span>
@@ -781,14 +790,14 @@
                 console.warn('Gagal memuat produk dari server:', err);
             }
 
-            // Fallback produk sampel jika database belum memiliki produk
-            selectedProducts = [{
-                id_produk: 1,
-                id: 1,
-                nama_produk: "Jaket Denim Vintage Blue",
-                harga: 85000
-            }];
+            // Jika keranjang kosong dan backend tidak tersedia
+            selectedProducts = [];
             renderOrderSummary();
+            if (payButton) {
+                payButton.disabled = true;
+                payButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            showToast('Keranjang kosong atau server backend tidak dapat dihubungi. Silakan pilih produk dari katalog.', 'error');
         }
 
         // Reset Tombol Bayar
@@ -816,6 +825,11 @@
 
             if (selectedProducts.length === 0) {
                 showToast('Belum ada produk yang dipilih untuk checkout.', 'error');
+                return;
+            }
+
+            if (!navigator.onLine) {
+                showToast('Anda sedang offline. Periksa koneksi internet Anda sebelum membayar.', 'error');
                 return;
             }
 
@@ -909,6 +923,8 @@
                 if (order.snap_token && typeof window.snap !== 'undefined') {
                     window.snap.pay(order.snap_token, {
                         onSuccess: function (snapRes) {
+                            isPaymentCompleted = true;
+                            isCheckoutDirty = false;
                             showToast('Pembayaran berhasil dikonfirmasi!', 'success');
                             orderDataToStore.status_pesanan = 'dibayar';
                             localStorage.setItem('lastOrder', JSON.stringify(orderDataToStore));
@@ -918,6 +934,8 @@
                             }, 1200);
                         },
                         onPending: function (snapRes) {
+                            isPaymentCompleted = true;
+                            isCheckoutDirty = false;
                             showToast('Menunggu pembayaran diselesaikan...', 'info');
                             orderDataToStore.status_pesanan = 'menunggu_pembayaran';
                             localStorage.setItem('lastOrder', JSON.stringify(orderDataToStore));
@@ -936,9 +954,13 @@
                         }
                     });
                 } else if (order.snap_redirect_url) {
+                    isPaymentCompleted = true;
+                    isCheckoutDirty = false;
                     localStorage.removeItem('cartItems');
                     window.location.href = order.snap_redirect_url;
                 } else {
+                    isPaymentCompleted = true;
+                    isCheckoutDirty = false;
                     showToast('Pesanan berhasil dibuat (Mode Tanpa Gateway)!', 'success');
                     localStorage.removeItem('cartItems');
                     setTimeout(() => {
@@ -952,6 +974,59 @@
                 resetPayButton();
             }
         }
+
+        // Network status & Unsaved checkout guard
+        let isCheckoutDirty = false;
+        let isPaymentCompleted = false;
+        const offlineBanner = document.getElementById('offline-banner');
+
+        function syncOnlineStatus() {
+            if (offlineBanner) offlineBanner.classList.toggle('hidden', navigator.onLine);
+        }
+        window.addEventListener('offline', () => {
+            syncOnlineStatus();
+            showToast('Koneksi internet terputus.', 'error');
+        });
+        window.addEventListener('online', () => {
+            syncOnlineStatus();
+            showToast('Koneksi internet kembali terhubung.', 'success');
+        });
+        syncOnlineStatus();
+
+        checkoutForm.addEventListener('input', () => {
+            if (!isPaymentCompleted) isCheckoutDirty = true;
+        });
+
+        document.addEventListener('click', async (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || link.target === '_blank') return;
+            if (!isCheckoutDirty || isPaymentCompleted) return;
+
+            e.preventDefault();
+            const confirmed = typeof comithriftConfirm === 'function'
+                ? await comithriftConfirm({
+                    badge: 'Checkout Belum Selesai',
+                    title: 'Batalkan Pengisian Checkout?',
+                    message: 'Data pengiriman yang sudah Anda isi belum diproses. Yakin ingin meninggalkan halaman checkout?',
+                    confirmLabel: 'Ya, Tinggalkan',
+                    cancelLabel: 'Lanjutkan Checkout',
+                    tone: 'warning'
+                })
+                : true;
+            if (confirmed) {
+                isCheckoutDirty = false;
+                window.location.href = link.href;
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (isCheckoutDirty && !isPaymentCompleted) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
 
         // Inisialisasi saat halaman dimuat
         document.addEventListener('DOMContentLoaded', () => {
@@ -991,6 +1066,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
+    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-dialog.js"></script>
 </body>
 
 </html>

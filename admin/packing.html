@@ -280,11 +280,11 @@
         </div>
 
         <div class="border-t-2 border-slate-100 pt-4">
-            <a href="../login/login.html"
+            <button type="button" onclick="handleLogout()"
                 class="w-full py-3 bg-surfaceSoft neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
                 <span>Keluar Akun</span>
-            </a>
+            </button>
         </div>
     </aside>
 
@@ -566,10 +566,18 @@
             lucide.createIcons();
         }
 
+        function handleLogout() {
+            localStorage.removeItem('comithrift_auth_token');
+            localStorage.removeItem('comithrift_role');
+            localStorage.removeItem('comithrift_user_name');
+            localStorage.removeItem('comithrift_user_email');
+            window.location.replace('../login/login.html');
+        }
+
         function sendWhatsAppConfirmation() {
             const invoice = currentOrder && currentOrder.kode_pesanan ? `#${currentOrder.kode_pesanan}` : "#TC-2026-DONASI";
             const buyer = currentOrder && currentOrder.nama_pembeli ? currentOrder.nama_pembeli : "Pembeli";
-            const total = currentOrder && currentOrder.total_bayar ? currentOrder.total_bayar : 170000;
+            const total = currentOrder && currentOrder.total_bayar ? Number(currentOrder.total_bayar) : 0;
             const isPaid = currentOrder && currentOrder.status_pesanan === 'dibayar';
 
             const message = isPaid

@@ -1405,6 +1405,25 @@
                     return;
                 }
 
+                if (!navigator.onLine) {
+                    showToast('Anda sedang offline. Periksa koneksi internet sebelum mencatat penyaluran.', 'error');
+                    return;
+                }
+
+                const nominalNum = Number(nominalInput.value);
+                const ketText = ketInput.value.trim();
+                const confirmed = typeof comithriftConfirm === 'function'
+                    ? await comithriftConfirm({
+                        badge: 'Konfirmasi Penyaluran Donasi',
+                        title: 'Catat Penyaluran Dana?',
+                        message: `Apakah Anda yakin ingin mencatat penyaluran donasi sebesar ${formatRupiah(nominalNum)} untuk "${ketText}"?`,
+                        confirmLabel: 'Ya, Catat Penyaluran',
+                        cancelLabel: 'Batal',
+                        tone: 'primary'
+                    })
+                    : true;
+                if (!confirmed) return;
+
                 const submitBtn = document.getElementById('btn-submit-penyaluran');
                 const originalHTML = submitBtn.innerHTML;
                 submitBtn.disabled = true;
