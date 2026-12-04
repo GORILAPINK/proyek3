@@ -1034,6 +1034,13 @@
         }
 
         // Penanganan Unggah Gambar dengan FileReader (kosongkan URL agar file baru tidak tertimpa)
+        let selectedImageFile = null;
+        if (imageUrlInput) {
+            imageUrlInput.addEventListener('input', () => {
+                selectedImageFile = null;
+            });
+        }
+
         imageFileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -1041,9 +1048,11 @@
             if (file.size > 2 * 1024 * 1024) {
                 showToast('Ukuran gambar terlalu besar (maksimal 2MB).', 'error');
                 imageFileInput.value = '';
+                selectedImageFile = null;
                 return;
             }
 
+            selectedImageFile = file;
             const reader = new FileReader();
             reader.onload = function(evt) {
                 if (imageUrlInput) imageUrlInput.value = '';
@@ -1340,7 +1349,17 @@
             lucide.createIcons();
 
             try {
-                const fotoUrl = imageHiddenInput.value.trim();
+                let fotoUrl = imageHiddenInput.value.trim();
+                if (selectedImageFile && window.COMITHRIFT_SUPABASE && window.COMITHRIFT_SUPABASE.isConfigured()) {
+                    try {
+                        setImageStatus('Mengunggah foto ke Supabase Storage...', 'info');
+                        fotoUrl = await window.COMITHRIFT_SUPABASE.uploadProductImage(selectedImageFile, token);
+                        setImageStatus('Foto berhasil diunggah ke Supabase Storage.', 'success');
+                    } catch (uploadErr) {
+                        console.warn('Upload ke Supabase Storage gagal, memakai fallback lokal:', uploadErr);
+                        setImageStatus('Mode lokal: memakai pratinjau gambar langsung.', 'info');
+                    }
+                }
 
                 const payload = {
                     nama_produk: nameInput.value.trim(),
@@ -1590,6 +1609,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
+    <!-- Konfigurasi Opsional Supabase (Auth & Storage) -->
+    <script src="../supabase-config.js"></script>
     <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
     <script src="../comithrift-dialog.js"></script>
 </body>

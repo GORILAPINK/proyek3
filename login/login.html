@@ -360,20 +360,37 @@
             submitText.textContent = 'Memverifikasi...';
 
             try {
-                const res = await fetch(API_DEV_TOKENS);
-                if (!res.ok) throw new Error("Gagal menghubungkan ke backend Go");
-                const json = await res.json();
-                const tokens = json.data;
+                let token = '';
+                let role = 'Relawan';
+                let userEmail = email;
+                let userName = '';
 
-                // Cek role berdasarkan identitas email
-                const isAdmin = email.includes('admin');
-                const role = isAdmin ? 'Admin' : 'Relawan';
-                const token = isAdmin ? tokens.token_admin : tokens.token_relawan;
-                const redirectUrl = isAdmin ? '../admin/dasboard-admin.html' : '../volunteer/profile.html';
+                if (window.COMITHRIFT_SUPABASE && window.COMITHRIFT_SUPABASE.isConfigured()) {
+                    const authResult = await window.COMITHRIFT_SUPABASE.signInWithPassword(email, password);
+                    token = authResult.access_token;
+                    role = authResult.role || (email.includes('admin') ? 'Admin' : 'Relawan');
+                    userEmail = authResult.email || email;
+                    userName = authResult.nama || '';
+                } else {
+                    const res = await fetch(API_DEV_TOKENS);
+                    if (!res.ok) throw new Error("Gagal menghubungkan ke backend Go");
+                    const json = await res.json();
+                    const tokens = json.data;
+
+                    // Cek role berdasarkan identitas email (mode dev)
+                    const isAdmin = email.includes('admin');
+                    role = isAdmin ? 'Admin' : 'Relawan';
+                    token = isAdmin ? tokens.token_admin : tokens.token_relawan;
+                }
+
+                const redirectUrl = role === 'Admin' ? '../admin/dasboard-admin.html' : '../volunteer/profile.html';
 
                 localStorage.setItem('comithrift_auth_token', token);
                 localStorage.setItem('comithrift_role', role);
-                localStorage.setItem('comithrift_user_email', email);
+                localStorage.setItem('comithrift_user_email', userEmail);
+                if (userName) {
+                    localStorage.setItem('comithrift_user_name', userName);
+                }
 
                 showToast(`Autentikasi berhasil! Selamat datang, ${role}.`, 'success');
                 setTimeout(() => {
@@ -381,7 +398,7 @@
                 }, 900);
             } catch (err) {
                 console.error(err);
-                showToast(`Koneksi gagal: ${err.message}. Pastikan backend berjalan.`, 'error');
+                showToast(err.message || 'Gagal masuk. Periksa email, kata sandi, atau koneksi.', 'error');
                 submitBtn.disabled = false;
                 submitBtn.classList.remove('opacity-75');
                 submitText.textContent = 'Masuk Sekarang';
@@ -410,6 +427,8 @@
             }
         });
     </script>
+    <!-- Konfigurasi Opsional Supabase (Auth & Storage) -->
+    <script src="../supabase-config.js"></script>
     <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
     <script src="../comithrift-dialog.js"></script>
 </body>

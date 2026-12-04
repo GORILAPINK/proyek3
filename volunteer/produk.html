@@ -995,6 +995,13 @@
             imageStatusEl.classList.remove('hidden');
         }
 
+        let selectedImageFile = null;
+        if (imageUrlInput) {
+            imageUrlInput.addEventListener('input', () => {
+                selectedImageFile = null;
+            });
+        }
+
         imageFileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -1002,9 +1009,11 @@
             if (file.size > 2 * 1024 * 1024) {
                 showToast('Ukuran gambar terlalu besar (maksimal 2MB).', 'error');
                 imageFileInput.value = '';
+                selectedImageFile = null;
                 return;
             }
 
+            selectedImageFile = file;
             const reader = new FileReader();
             reader.onload = function(evt) {
                 if (imageUrlInput) imageUrlInput.value = '';
@@ -1237,6 +1246,18 @@
             lucide.createIcons();
 
             try {
+                let finalFotoUrl = fotoUrl;
+                if (selectedImageFile && window.COMITHRIFT_SUPABASE && window.COMITHRIFT_SUPABASE.isConfigured()) {
+                    try {
+                        setImageStatus('Mengunggah foto ke Supabase Storage...', 'info');
+                        finalFotoUrl = await window.COMITHRIFT_SUPABASE.uploadProductImage(selectedImageFile, token);
+                        setImageStatus('Foto berhasil diunggah ke Supabase Storage.', 'success');
+                    } catch (uploadErr) {
+                        console.warn('Upload ke Supabase Storage gagal, memakai fallback lokal:', uploadErr);
+                        setImageStatus('Mode lokal: memakai pratinjau gambar langsung.', 'info');
+                    }
+                }
+
                 const payload = {
                     nama_produk: nameInput.value.trim(),
                     harga: parseInt(priceInput.value, 10),
@@ -1244,7 +1265,7 @@
                     ukuran: document.getElementById('p-size').value,
                     kondisi: document.getElementById('p-condition').value,
                     kategori: document.getElementById('p-category').value,
-                    foto: fotoUrl,
+                    foto: finalFotoUrl,
                     status: 'tersedia'
                 };
 
@@ -1265,6 +1286,7 @@
                     clearDraft();
                     showToast(`Sukses! "${payload.nama_produk}" berhasil ditambahkan ke database!`, 'success');
                     form.reset();
+                    selectedImageFile = null;
                     setCategoryValue('Kaos');
                     sizeControl.setValue('L');
                     conditionControl.setValue('Sangat Baik');
@@ -1485,6 +1507,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
+    <!-- Konfigurasi Opsional Supabase (Auth & Storage) -->
+    <script src="../supabase-config.js"></script>
     <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
     <script src="../comithrift-dialog.js"></script>
 </body>
