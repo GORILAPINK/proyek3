@@ -104,6 +104,7 @@
             }
         }
     </style>
+    <script src="../supabase-config.js"></script>
 </head>
 <body class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
 
@@ -205,32 +206,33 @@
                 </button>
             </form>
 
-            <!-- DIVIDER AKSES PINTAS PRESENTASI -->
-            <div class="relative flex py-2 items-center">
-                <div class="flex-grow border-t-2 border-slate-200"></div>
-                <span class="flex-shrink mx-4 text-[10px] font-black uppercase tracking-widest text-slate-400 bg-white px-2">Akses Cepat Pengujian</span>
-                <div class="flex-grow border-t-2 border-slate-200"></div>
-            </div>
+            <!-- DIVIDER & TOMBOL QUICK LOGIN ROLE (HANYA TAMPIL DI LOKAL/DEV) -->
+            <div id="quick-login-section" class="space-y-4">
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t-2 border-slate-200"></div>
+                    <span class="flex-shrink mx-4 text-[10px] font-black uppercase tracking-widest text-slate-400 bg-white px-2">Akses Cepat Pengujian</span>
+                    <div class="flex-grow border-t-2 border-slate-200"></div>
+                </div>
 
-            <!-- TOMBOL QUICK LOGIN ROLE (DEMO & AUDIT RBAC) -->
-            <div class="space-y-2.5">
-                <button type="button" onclick="quickLoginRole('Relawan')"
-                    class="w-full py-3 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 neo-border-sm rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-between transition-transform active:scale-95">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="shirt" class="w-4 h-4 text-accentGreen"></i>
-                        <span>Masuk Cepat: Relawan (Kurasi & Produk)</span>
-                    </div>
-                    <i data-lucide="arrow-right" class="w-4 h-4 text-accentGreen"></i>
-                </button>
+                <div class="space-y-2.5">
+                    <button type="button" onclick="quickLoginRole('Relawan')"
+                        class="w-full py-3 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 neo-border-sm rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-between transition-transform active:scale-95">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="shirt" class="w-4 h-4 text-accentGreen"></i>
+                            <span>Masuk Cepat: Relawan (Kurasi & Produk)</span>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-accentGreen"></i>
+                    </button>
 
-                <button type="button" onclick="quickLoginRole('Admin')"
-                    class="w-full py-3 px-4 bg-red-50 hover:bg-red-100 text-red-900 neo-border-sm rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-between transition-transform active:scale-95">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="shield" class="w-4 h-4 text-brandRed"></i>
-                        <span>Masuk Cepat: Admin (Pesanan & Donasi)</span>
-                    </div>
-                    <i data-lucide="arrow-right" class="w-4 h-4 text-brandRed"></i>
-                </button>
+                    <button type="button" onclick="quickLoginRole('Admin')"
+                        class="w-full py-3 px-4 bg-red-50 hover:bg-red-100 text-red-900 neo-border-sm rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-between transition-transform active:scale-95">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="shield" class="w-4 h-4 text-brandRed"></i>
+                            <span>Masuk Cepat: Admin (Pesanan & Donasi)</span>
+                        </div>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-brandRed"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="pt-3 border-t-2 border-slate-100 space-y-1.5 text-center">
@@ -255,9 +257,16 @@
         lucide.createIcons();
 
         const toastRegion = document.getElementById('toast-region');
-        const API_DEV_TOKENS = "http://localhost:8080/api/dev/tokens";
+        const API_BASE_URL = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || 'http://localhost:8080/api';
+        const API_DEV_TOKENS = `${API_BASE_URL}/dev/tokens`;
         const submitBtn = document.getElementById('submit-login-btn');
         const submitText = document.getElementById('submit-login-text');
+
+        // Sembunyikan tombol Quick Login Dev saat bukan di localhost
+        const quickLoginSection = document.getElementById('quick-login-section');
+        if (quickLoginSection && window.COMITHRIFT_CONFIG && !window.COMITHRIFT_CONFIG.IS_LOCAL) {
+            quickLoginSection.classList.add('hidden');
+        }
 
         // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
         const marqueeWrapper = document.getElementById('marquee-wrapper');
@@ -427,8 +436,6 @@
             }
         });
     </script>
-    <!-- Konfigurasi Opsional Supabase (Auth & Storage) -->
-    <script src="../supabase-config.js"></script>
     <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
     <script src="../comithrift-dialog.js"></script>
 </body>

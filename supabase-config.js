@@ -15,6 +15,16 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_Yfli7lok8DLmcakBLNpZNA_PnwG0trc'; // Isi dengan anon public key dari Supabase (Project Settings > API)
     const STORAGE_BUCKET = 'produk-images';
 
+    // Konfigurasi URL Backend (Otomatis localhost saat dev, isi PRODUCTION_API_URL saat deploy)
+    const PRODUCTION_API_URL = ''; // Contoh: 'https://be-comithrift.onrender.com' (tanpa /api dan tanpa slash di akhir)
+    const LOCAL_API_URL = 'http://localhost:8080';
+
+    const hostname = (global.location && global.location.hostname) || '';
+    const IS_LOCAL = !hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+    const cleanProdApiUrl = String(PRODUCTION_API_URL || '').trim().replace(/\/+$/, '');
+    const API_ROOT = IS_LOCAL ? LOCAL_API_URL : (cleanProdApiUrl || LOCAL_API_URL);
+    const API_BASE_URL = `${API_ROOT}/api`;
+
     function normalizedUrl() {
         return String(SUPABASE_URL || '').trim().replace(/\/+$/, '');
     }
@@ -116,6 +126,13 @@
 
         return `${baseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${objectPath}`;
     }
+
+    global.COMITHRIFT_CONFIG = {
+        IS_LOCAL,
+        API_ROOT,
+        API_BASE_URL,
+        PRODUCTION_API_URL: cleanProdApiUrl
+    };
 
     global.COMITHRIFT_SUPABASE = {
         SUPABASE_URL,

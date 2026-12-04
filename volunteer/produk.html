@@ -245,6 +245,7 @@
             }
         }
     </style>
+    <script src="../supabase-config.js"></script>
 </head>
 <body class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
 
@@ -1269,7 +1270,8 @@
                     status: 'tersedia'
                 };
 
-                const res = await fetch('http://localhost:8080/api/admin/produk', {
+                const apiBase = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || 'http://localhost:8080/api';
+                const res = await fetch(`${apiBase}/admin/produk`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1507,8 +1509,6 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
-    <!-- Konfigurasi Opsional Supabase (Auth & Storage) -->
-    <script src="../supabase-config.js"></script>
     <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
     <script src="../comithrift-dialog.js"></script>
 </body>

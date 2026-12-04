@@ -162,6 +162,7 @@
             }
         }
     </style>
+    <script src="../supabase-config.js"></script>
 </head>
 
 <body
@@ -655,7 +656,7 @@
         });
 
         // Konfigurasi Integrasi Backend & Midtrans
-        const API_BASE_URL = "http://localhost:8080/api";
+        const API_BASE_URL = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || "http://localhost:8080/api";
         let selectedProducts = [];
         let donationAmount = 50000;
         let selectedDeliveryMode = 'kurir';

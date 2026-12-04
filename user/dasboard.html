@@ -207,6 +207,7 @@
             }
         }
     </style>
+    <script src="../supabase-config.js"></script>
 </head>
 
 <body
@@ -867,7 +868,7 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
 
-        const API_BASE_URL = "http://localhost:8080/api";
+        const API_BASE_URL = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || "http://localhost:8080/api";
         let liveFeaturedProducts = [];
         let liveAvailableCount = null;
         let liveSoldCount = null;

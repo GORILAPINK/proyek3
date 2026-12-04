@@ -242,6 +242,7 @@
             }
         }
     </style>
+    <script src="../supabase-config.js"></script>
 </head>
 <body class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
 
@@ -1268,7 +1269,8 @@
             submitBtn.disabled = true;
 
             try {
-                const res = await fetch(`http://localhost:8080/api/produk/${encodeURIComponent(currentProductId)}`);
+                const apiBase = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || 'http://localhost:8080/api';
+                const res = await fetch(`${apiBase}/produk/${encodeURIComponent(currentProductId)}`);
                 const json = await res.json().catch(() => ({}));
                 if (!res.ok || !json.data) {
                     throw new Error(json.message || `Produk #${currentProductId} tidak ditemukan (status ${res.status}).`);
@@ -1372,7 +1374,8 @@
                     foto: fotoUrl
                 };
 
-                const res = await fetch(`http://localhost:8080/api/admin/produk/${encodeURIComponent(currentProductId)}`, {
+                const apiBase = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || 'http://localhost:8080/api';
+                const res = await fetch(`${apiBase}/admin/produk/${encodeURIComponent(currentProductId)}`, {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1609,8 +1612,6 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
-    <!-- Konfigurasi Opsional Supabase (Auth & Storage) -->
-    <script src="../supabase-config.js"></script>
     <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
     <script src="../comithrift-dialog.js"></script>
 </body>
