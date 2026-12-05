@@ -396,12 +396,12 @@
                             Metode Serah Terima <span class="text-brandRed" aria-hidden="true">*</span>
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <label class="p-3 bg-brandRed text-white neo-border-sm rounded-xl flex items-center gap-2.5 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
+                            <label data-delivery-mode="kurir" class="delivery-mode-option p-3 bg-surfaceSoft text-neoBlack neo-border-sm rounded-xl flex items-center gap-2.5 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
                                 <input type="radio" name="delivery_mode" value="kurir" checked onchange="toggleDeliveryMode('kurir')" class="accent-brandRed sr-only">
                                 <i data-lucide="truck" class="w-4 h-4 shrink-0"></i>
                                 <span class="font-black text-xs uppercase tracking-tight">Kirim ke Alamat</span>
                             </label>
-                            <label class="p-3 bg-surfaceSoft neo-border-sm rounded-xl flex items-center gap-2.5 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
+                            <label data-delivery-mode="posko" class="delivery-mode-option p-3 bg-surfaceSoft text-neoBlack neo-border-sm rounded-xl flex items-center gap-2.5 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
                                 <input type="radio" name="delivery_mode" value="posko" onchange="toggleDeliveryMode('posko')" class="accent-brandRed sr-only">
                                 <i data-lucide="store" class="w-4 h-4 shrink-0"></i>
                                 <span class="font-black text-xs uppercase tracking-tight">Ambil di Posko Fisik</span>
@@ -477,11 +477,11 @@
                                 class="donation-btn py-2.5 px-1 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs hover:bg-brandRed hover:text-white transition-colors min-h-[44px]"
                                 data-amount="25000">Rp 25rb</button>
                             <button type="button" onclick="selectDonation(50000)"
-                                class="donation-btn py-2.5 px-1 bg-brandRed text-white neo-border-sm rounded-xl font-black text-xs transition-colors min-h-[44px]"
+                                class="donation-btn py-2.5 px-1 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs hover:bg-brandRed hover:text-white transition-colors min-h-[44px]"
                                 data-amount="50000">Rp 50rb</button>
                             <button type="button" onclick="selectDonation(0)"
-                                class="donation-btn py-2.5 px-1 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs hover:bg-brandRed hover:text-white transition-colors min-h-[44px]"
-                                data-amount="0">Nanti</button>
+                                class="donation-btn py-2.5 px-1 bg-brandRed text-white neo-border-sm rounded-xl font-black text-xs transition-colors min-h-[44px]"
+                                data-amount="0">Rp 0 (Nanti)</button>
                         </div>
                         <div class="space-y-1 pt-1">
                             <label for="custom-donation" class="text-[11px] font-bold text-slate-600 block">Atau Masukkan Nominal Kustom (Rp):</label>
@@ -658,11 +658,18 @@
         // Konfigurasi Integrasi Backend & Midtrans
         const API_BASE_URL = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || "http://localhost:8080/api";
         let selectedProducts = [];
-        let donationAmount = 50000;
+        let donationAmount = 0;
         let selectedDeliveryMode = 'kurir';
 
         function toggleDeliveryMode(mode) {
             selectedDeliveryMode = mode;
+            document.querySelectorAll('.delivery-mode-option').forEach(opt => {
+                const isActive = opt.dataset.deliveryMode === mode;
+                opt.classList.toggle('bg-brandRed', isActive);
+                opt.classList.toggle('text-white', isActive);
+                opt.classList.toggle('bg-surfaceSoft', !isActive);
+                opt.classList.toggle('text-neoBlack', !isActive);
+            });
             const addressBox = document.getElementById('address-container');
             const poskoBox = document.getElementById('posko-container');
             const buyerAddress = document.getElementById('buyer-address');

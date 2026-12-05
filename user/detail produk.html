@@ -335,13 +335,13 @@
             <!-- Diisi secara dinamis via JavaScript -->
         </div>
 
-        <!-- State Hasil Pencarian Kosong -->
-        <div id="no-results" class="hidden bg-white neo-card rounded-3xl p-12 text-center space-y-3">
+        <!-- State Hasil Pencarian / Katalog Kosong -->
+        <div id="no-results" class="hidden bg-white neo-card rounded-3xl p-10 sm:p-12 text-center space-y-3">
             <div class="w-14 h-14 mx-auto bg-surfaceSoft neo-border rounded-2xl flex items-center justify-center">
-                <i data-lucide="search-x" class="w-7 h-7 text-slate-400"></i>
+                <i data-lucide="package-open" class="w-7 h-7 text-brandRed" aria-hidden="true"></i>
             </div>
-            <h2 class="font-black text-lg uppercase">Produk Tidak Ditemukan</h2>
-            <p class="text-xs font-bold text-slate-500">Coba gunakan kata kunci pencarian yang berbeda.</p>
+            <h2 id="no-results-title" class="font-black text-lg uppercase">Produk Tidak Ditemukan</h2>
+            <p id="no-results-desc" class="text-xs sm:text-sm font-bold text-slate-600 max-w-lg mx-auto leading-relaxed">Coba gunakan kata kunci pencarian yang berbeda.</p>
         </div>
 
     </main>
@@ -439,11 +439,14 @@
 
         // Memuat Produk Asli Langsung dari Database Backend
         async function loadProductsFromBackend() {
+            const noResultsTitle = document.getElementById('no-results-title');
+            const noResultsDesc = document.getElementById('no-results-desc');
+
             try {
                 const res = await fetch(`${API_BASE_URL}/produk?status=tersedia`);
                 if (res.ok) {
                     const json = await res.json();
-                    if (json.data && Array.isArray(json.data) && json.data.length > 0) {
+                    if (json.data && Array.isArray(json.data)) {
                         productsData = json.data.map(p => ({
                             id: p.id_produk,
                             id_produk: p.id_produk,
@@ -456,56 +459,27 @@
                             image: p.foto || "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600",
                             status: p.status || "tersedia"
                         }));
+                        if (productsData.length === 0) {
+                            if (noResultsTitle) noResultsTitle.textContent = 'Belum Ada Produk Tersedia Saat Ini';
+                            if (noResultsDesc) noResultsDesc.textContent = 'Seluruh koleksi kurasi saat ini telah terjual atau sedang dalam tahap kurasi relawan. Silakan cek kembali secara berkala atau salurkan donasi langsung melalui halaman beranda.';
+                        } else {
+                            if (noResultsTitle) noResultsTitle.textContent = 'Produk Tidak Ditemukan';
+                            if (noResultsDesc) noResultsDesc.textContent = 'Coba gunakan kata kunci pencarian atau filter kategori/ukuran yang berbeda.';
+                        }
                         populateCategoryFilters(productsData);
                         renderProducts(productsData);
                         return;
                     }
                 }
+                throw new Error(`HTTP ${res.status}`);
             } catch (err) {
                 console.warn("Gagal memuat produk dari server:", err);
+                productsData = [];
+                if (noResultsTitle) noResultsTitle.textContent = 'Gagal Memuat Katalog Produk';
+                if (noResultsDesc) noResultsDesc.textContent = 'Server API sedang tidak dapat dihubungi. Silakan periksa koneksi Anda lalu muat ulang halaman.';
+                populateCategoryFilters(productsData);
+                renderProducts(productsData);
             }
-
-            // Fallback produk jika server belum aktif
-            productsData = [
-                {
-                    id: 1,
-                    id_produk: 1,
-                    name: "Jaket Denim Vintage Blue",
-                    category: "Jaket",
-                    size: "L",
-                    condition: "Sangat Baik",
-                    price: 85000,
-                    desc: "Jaket denim tebal model oversize warna faded blue. Kancing lengkap dan kondisi mulus.",
-                    image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&q=80&w=600",
-                    status: "tersedia"
-                },
-                {
-                    id: 2,
-                    id_produk: 2,
-                    name: "Kemeja Flanel Kotak Earth Tone",
-                    category: "Kemeja",
-                    size: "M",
-                    condition: "Sangat Baik",
-                    price: 45000,
-                    desc: "Kemeja flanel bahan katun adem, motif tartan cokelat krem cocok untuk outer.",
-                    image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=600",
-                    status: "tersedia"
-                },
-                {
-                    id: 3,
-                    id_produk: 3,
-                    name: "Kaos Band Vintage Hitam",
-                    category: "Kaos",
-                    size: "XL",
-                    condition: "Baik",
-                    price: 35000,
-                    desc: "Kaos bahan combed washed black, sablon depan belakang masih sangat jelas.",
-                    image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&q=80&w=600",
-                    status: "tersedia"
-                }
-            ];
-            populateCategoryFilters(productsData);
-            renderProducts(productsData);
         }
 
         function getCartItems() {

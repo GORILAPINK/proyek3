@@ -952,30 +952,55 @@
                             renderFeaturedProducts(liveFeaturedProducts);
                             return;
                         }
+                        liveFeaturedProducts = [];
+                        grid.innerHTML = `
+                            <div class="col-span-full neo-card bg-white rounded-3xl p-8 sm:p-10 text-center space-y-4">
+                                <div class="w-14 h-14 mx-auto bg-surfaceSoft neo-border rounded-2xl flex items-center justify-center">
+                                    <i data-lucide="package-open" class="w-7 h-7 text-brandRed" aria-hidden="true"></i>
+                                </div>
+                                <div class="space-y-1.5 max-w-lg mx-auto">
+                                    <h3 class="font-black text-lg sm:text-xl uppercase tracking-tight">Belum Ada Produk Tersedia Saat Ini</h3>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">
+                                        Seluruh koleksi kurasi saat ini telah terjual atau sedang dalam tahap kurasi relawan. Silakan cek kembali secara berkala atau salurkan donasi langsung untuk mendukung Program Tebar Cinta.
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap justify-center gap-3 pt-1">
+                                    <button type="button" onclick="scrollToDonasi()"
+                                        class="px-5 py-3 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider min-h-[44px]">
+                                        Salurkan Donasi Langsung
+                                    </button>
+                                    <button type="button" onclick="loadFeaturedProducts()"
+                                        class="px-5 py-3 bg-surfaceSoft text-neoBlack neo-btn rounded-xl font-black text-xs uppercase tracking-wider min-h-[44px]">
+                                        Muat Ulang Katalog
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        lucide.createIcons();
+                        return;
                     }
                 }
+                throw new Error(`HTTP ${res.status}`);
             } catch (err) {
                 console.warn("Gagal memuat produk dari server:", err);
+                liveFeaturedProducts = [];
+                grid.innerHTML = `
+                    <div class="col-span-full neo-card bg-red-50 rounded-3xl p-8 text-center space-y-4" role="alert">
+                        <div class="w-12 h-12 mx-auto bg-brandRed text-white neo-border rounded-2xl flex items-center justify-center">
+                            <i data-lucide="wifi-off" class="w-6 h-6" aria-hidden="true"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="font-black text-base sm:text-lg uppercase text-brandRed">Gagal Memuat Katalog Produk</h3>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700">Server API sedang tidak dapat dihubungi. Silakan periksa koneksi Anda lalu coba lagi.</p>
+                        </div>
+                        <button type="button" onclick="loadFeaturedProducts()"
+                            class="px-5 py-2.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider min-h-[44px]">
+                            Coba Lagi
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
             }
-
-            // Fallback produk jika server belum aktif
-            liveFeaturedProducts = [
-                {
-                    id_produk: 1,
-                    nama_produk: "Jaket Denim Vintage Blue",
-                    harga: 85000,
-                    kategori: "Jaket",
-                    foto: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=800&q=80"
-                },
-                {
-                    id_produk: 2,
-                    nama_produk: "Kemeja Flanel Tartan Retro",
-                    harga: 45000,
-                    kategori: "Kemeja",
-                    foto: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80"
-                }
-            ];
-            renderFeaturedProducts(liveFeaturedProducts);
         }
 
         function getCartItems() {
