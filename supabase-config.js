@@ -16,7 +16,7 @@
     const STORAGE_BUCKET = 'produk-images';
 
     // Konfigurasi URL Backend (Otomatis localhost saat dev, isi PRODUCTION_API_URL saat deploy)
-    const PRODUCTION_API_URL = ''; // Contoh: 'https://be-comithrift.onrender.com' (tanpa /api dan tanpa slash di akhir)
+    const PRODUCTION_API_URL = 'https://be-comithrift-production.up.railway.app'; // Contoh: 'https://be-comithrift.onrender.com' (tanpa /api dan tanpa slash di akhir)
     const LOCAL_API_URL = 'http://localhost:8080';
 
     const hostname = (global.location && global.location.hostname) || '';
