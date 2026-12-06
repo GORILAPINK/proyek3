@@ -172,7 +172,7 @@
                     <i data-lucide="shopping-bag" class="w-4 h-4" aria-hidden="true"></i>
                     <span>Katalog Toko</span>
                 </a>
-                <a href="../login/login.html"
+                <a href="../login/login.html" id="navbar-login-btn"
                     class="px-3 sm:px-5 py-2.5 bg-brandRed text-white font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px]"
                     aria-label="Masuk ke Akun">
                     <span>Masuk</span>
@@ -491,6 +491,12 @@
             const token = localStorage.getItem('comithrift_auth_token');
             const roleContainer = document.getElementById('role-nav-container');
             const authActionContainer = document.getElementById('auth-action-container');
+            const navbarLoginBtn = document.getElementById('navbar-login-btn');
+
+            if (navbarLoginBtn) {
+                const isLoggedIn = Boolean(token && (role === 'Admin' || role === 'Relawan'));
+                navbarLoginBtn.classList.toggle('hidden', isLoggedIn);
+            }
 
             if (!roleContainer) return;
 
