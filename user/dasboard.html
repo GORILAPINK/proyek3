@@ -48,6 +48,11 @@
         }
     </script>
     <style>
+        html {
+            overflow-x: clip;
+            max-width: 100%;
+        }
+
         /* Neo-Brutalism Core Utilities */
         .neo-border {
             border: 3px solid #0F0F11;
@@ -116,6 +121,7 @@
         }
 
         @container (width < 600px) {
+
             .transparency-table,
             .transparency-table thead,
             .transparency-table tbody,
@@ -211,13 +217,13 @@
 </head>
 
 <body
-    class="bg-surfaceBg text-neoBlack font-sans antialiased overflow-x-hidden selection:bg-brandRed selection:text-white min-h-screen flex flex-col justify-between">
+    class="bg-surfaceBg text-neoBlack font-sans antialiased overflow-x-clip selection:bg-brandRed selection:text-white min-h-screen flex flex-col justify-between">
 
     <!-- TOP ACCESSIBLE INFORMATION TICKER -->
     <div
         class="bg-brandRed text-white neo-border border-t-0 border-x-0 py-2.5 overflow-hidden whitespace-nowrap font-black text-xs sm:text-sm tracking-wider uppercase relative">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
-            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1">
+            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1 min-w-0">
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Program Tebar Cinta: Bantuan Balita</span>
                     <span aria-hidden="true">•</span>
@@ -232,36 +238,31 @@
                     <span>Koleksi Preloved COMITHRIFT &amp; Karya Relawan</span>
                 </div>
             </div>
-            <!-- Pause/Resume Control (WCAG 2.2.2 Compliance) -->
-            <button type="button" id="ticker-toggle-btn"
-                class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0"
-                aria-label="Jeda banner animasi">
-                <i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span id="ticker-toggle-label">Jeda</span>
-            </button>
         </div>
     </div>
 
     <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-white neo-border border-x-0 border-t-0">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div
+            class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
 
             <!-- Logo -->
-            <a href="dasboard.html" class="flex items-center gap-2.5 group" aria-label="Beranda Toko COMITHRIFT">
-                <div class="w-11 h-11 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black text-2xl transition-transform group-hover:scale-105"
+            <a href="dasboard.html" class="flex items-center gap-2 sm:gap-2.5 group min-w-0"
+                aria-label="Beranda Toko COMITHRIFT">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black text-xl sm:text-2xl transition-transform group-hover:scale-105 shrink-0"
                     aria-hidden="true">
-                    <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+                    <i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
                 </div>
-                <span class="font-black text-2xl sm:text-3xl tracking-tight uppercase">
+                <span class="font-black text-lg sm:text-2xl lg:text-3xl tracking-tight uppercase truncate">
                     COMIT<span class="text-brandRed">THRIFT</span>
                 </span>
             </a>
 
             <!-- Actions Right -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <!-- Navigasi Kembali ke Galeri -->
                 <a href="index.html"
-                    class="px-3.5 sm:px-4 py-2 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5 min-h-[44px]"
+                    class="px-2.5 sm:px-4 py-2 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px]"
                     aria-label="Kembali ke Galeri Kegiatan">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Galeri</span>
@@ -276,7 +277,7 @@
 
                 <!-- Cart Button -->
                 <a href="keranjang.html"
-                    class="relative p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
+                    class="relative p-2.5 sm:p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
                     aria-label="Lihat Keranjang Belanja">
                     <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
                     <span id="cart-badge"
@@ -287,7 +288,7 @@
 
                 <!-- Drawer Menu Toggle -->
                 <button type="button" onclick="toggleMenu()"
-                    class="p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
+                    class="p-2.5 sm:p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
                     aria-label="Buka Menu Navigasi" aria-expanded="false" id="menu-toggle-btn">
                     <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
@@ -387,7 +388,8 @@
 
     <!-- TOAST NOTIFICATION CONTAINER (Polite Live Region) -->
     <div id="toast-region" aria-live="polite" aria-atomic="true"
-        class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+        class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex flex-col gap-2 max-w-sm sm:w-full pointer-events-none">
+    </div>
 
     <!-- MAIN CONTENT -->
     <main class="space-y-12 pb-12 flex-1">
@@ -409,7 +411,8 @@
                         Belanja Bermakna, Berbagi Kasih
                     </h1>
                     <p class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">
-                        Setiap pembelian pakaian preloved dan karya relawan dari COMITHRIFT secara langsung mendanai penyediaan
+                        Setiap pembelian pakaian preloved dan karya relawan dari COMITHRIFT secara langsung mendanai
+                        penyediaan
                         gizi balita serta bantuan rutin bagi anak-anak yang membutuhkan.
                     </p>
                     <div class="pt-2 flex flex-wrap gap-3">
@@ -472,7 +475,8 @@
             <div id="featured-product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-4xl mx-auto">
 
                 <!-- Placeholder Loading -->
-                <div class="col-span-1 sm:col-span-2 text-center py-8 text-slate-400 font-bold text-xs uppercase tracking-wider">
+                <div
+                    class="col-span-1 sm:col-span-2 text-center py-8 text-slate-400 font-bold text-xs uppercase tracking-wider">
                     Memuat katalog pilihan dari server...
                 </div>
 
@@ -517,7 +521,8 @@
                         <label for="custom-nominal-input"
                             class="text-xs font-black uppercase tracking-wider block mb-1 text-left">Masukkan Nominal
                             (Rp)</label>
-                        <input type="number" id="custom-nominal-input" min="5000" step="5000" placeholder="Contoh: 75000"
+                        <input type="number" id="custom-nominal-input" min="5000" step="5000"
+                            placeholder="Contoh: 75000"
                             class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white">
                     </div>
 
@@ -533,16 +538,19 @@
         </section>
 
         <!-- SECTION TRANSPARANSI DONASI & DAMPAK PENJUALAN (F-10, T-13, Gambar L4.5) -->
-        <section id="transparansi-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" aria-labelledby="transparansi-heading">
+        <section id="transparansi-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"
+            aria-labelledby="transparansi-heading">
             <div class="space-y-8">
                 <!-- Header Section -->
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-4 border-neoBlack pb-4">
+                <div
+                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-4 border-neoBlack pb-4">
                     <div>
                         <p class="text-xs font-black uppercase tracking-wider text-slateDark flex items-center gap-1.5">
                             <i data-lucide="bar-chart-3" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
                             Laporan Terbuka Program Tebar Cinta
                         </p>
-                        <h2 id="transparansi-heading" class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-1">
+                        <h2 id="transparansi-heading"
+                            class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-1">
                             Transparansi Donasi & Dampak
                         </h2>
                     </div>
@@ -557,7 +565,8 @@
                 <div id="transparency-error" role="alert"
                     class="hidden bg-red-50 neo-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-start gap-3">
-                        <i data-lucide="alert-triangle" class="w-5 h-5 text-brandRed shrink-0 mt-0.5" aria-hidden="true"></i>
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-brandRed shrink-0 mt-0.5"
+                            aria-hidden="true"></i>
                         <div class="space-y-1">
                             <p class="font-black text-xs uppercase text-brandRed">Gagal Memuat Data Transparansi</p>
                             <p id="transparency-error-text" class="text-xs font-bold text-slate-700">
@@ -575,25 +584,31 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white neo-card rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Donasi Terkumpul</span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Donasi
+                                Terkumpul</span>
                             <i data-lucide="piggy-bank" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
                         </div>
-                        <p id="stat-donasi-terkumpul" class="text-2xl sm:text-3xl font-black text-brandRed">Memuat...</p>
-                        <p class="text-[11px] font-bold text-slate-600">Dari pesanan terverifikasi dan donasi langsung</p>
+                        <p id="stat-donasi-terkumpul" class="text-2xl sm:text-3xl font-black text-brandRed">Memuat...
+                        </p>
+                        <p class="text-[11px] font-bold text-slate-600">Dari pesanan terverifikasi dan donasi langsung
+                        </p>
                     </div>
 
                     <div class="bg-emerald-50 neo-card rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900">Sudah Tersalurkan</span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900">Sudah
+                                Tersalurkan</span>
                             <i data-lucide="hand-heart" class="w-4 h-4 text-emerald-800" aria-hidden="true"></i>
                         </div>
-                        <p id="stat-donasi-tersalurkan" class="text-2xl sm:text-3xl font-black text-emerald-800">Memuat...</p>
+                        <p id="stat-donasi-tersalurkan" class="text-2xl sm:text-3xl font-black text-emerald-800">
+                            Memuat...</p>
                         <p class="text-[11px] font-bold text-emerald-900">Dana yang telah disalurkan ke yayasan</p>
                     </div>
 
                     <div class="bg-amber-50 neo-card rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-amber-900">Saldo Siap Salur</span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-amber-900">Saldo Siap
+                                Salur</span>
                             <i data-lucide="wallet" class="w-4 h-4 text-amber-800" aria-hidden="true"></i>
                         </div>
                         <p id="stat-donasi-saldo" class="text-2xl sm:text-3xl font-black text-amber-800">Memuat...</p>
@@ -602,11 +617,13 @@
 
                     <div class="bg-white neo-card rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Barang Thrift Terjual</span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">Barang Thrift
+                                Terjual</span>
                             <i data-lucide="shopping-bag" class="w-4 h-4 text-neoBlack" aria-hidden="true"></i>
                         </div>
                         <p id="stat-produk-terjual" class="text-2xl sm:text-3xl font-black text-neoBlack">Memuat...</p>
-                        <p class="text-[11px] font-bold text-slate-600">Pakaian layak pakai yang telah dibeli donatur</p>
+                        <p class="text-[11px] font-bold text-slate-600">Pakaian layak pakai yang telah dibeli donatur
+                        </p>
                     </div>
                 </div>
 
@@ -615,16 +632,20 @@
                     <!-- Info Program / Yayasan -->
                     <aside class="lg:col-span-4 bg-white neo-card rounded-2xl p-6 space-y-4">
                         <div class="flex items-center gap-2.5 border-b-2 border-slate-100 pb-3">
-                            <div class="w-9 h-9 bg-red-50 text-brandRed neo-border-sm rounded-xl flex items-center justify-center shrink-0">
+                            <div
+                                class="w-9 h-9 bg-red-50 text-brandRed neo-border-sm rounded-xl flex items-center justify-center shrink-0">
                                 <i data-lucide="building-2" class="w-4 h-4" aria-hidden="true"></i>
                             </div>
                             <div>
-                                <p class="text-[10px] font-black uppercase tracking-wider text-slate-600">Yayasan Mitra</p>
-                                <h3 id="program-yayasan-name" class="font-black text-base text-neoBlack">Program Tebar Cinta</h3>
+                                <p class="text-[10px] font-black uppercase tracking-wider text-slate-600">Yayasan Mitra
+                                </p>
+                                <h3 id="program-yayasan-name" class="font-black text-base text-neoBlack">Program Tebar
+                                    Cinta</h3>
                             </div>
                         </div>
                         <p id="program-yayasan-desc" class="text-xs font-bold text-slate-700 leading-relaxed">
-                            Seluruh donasi terkumpul dari transaksi dibayar atau selesai dicatat secara transparan dan disalurkan untuk pengadaan nutrisi dan kebutuhan medis balita.
+                            Seluruh donasi terkumpul dari transaksi dibayar atau selesai dicatat secara transparan dan
+                            disalurkan untuk pengadaan nutrisi dan kebutuhan medis balita.
                         </p>
                         <div class="pt-2 border-t-2 border-slate-100 text-[11px] font-bold text-slate-600 space-y-1">
                             <p>Aturan transparansi:</p>
@@ -636,19 +657,23 @@
                     <!-- Tabel Riwayat Penyaluran -->
                     <div class="lg:col-span-8 bg-white neo-card rounded-2xl p-5 sm:p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2 border-b-2 border-slate-100 pb-3">
-                            <h3 id="riwayat-penyaluran-heading" class="font-black text-base sm:text-lg uppercase tracking-tight">
+                            <h3 id="riwayat-penyaluran-heading"
+                                class="font-black text-base sm:text-lg uppercase tracking-tight">
                                 Riwayat Penyaluran Dana
                             </h3>
-                            <span id="riwayat-count-badge" class="px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase">
+                            <span id="riwayat-count-badge"
+                                class="px-2.5 py-1 bg-surfaceSoft neo-border-sm rounded-lg text-[10px] font-black uppercase">
                                 0 Catatan
                             </span>
                         </div>
 
-                        <div tabindex="0" role="region" aria-labelledby="riwayat-penyaluran-heading" class="table-wrapper">
+                        <div tabindex="0" role="region" aria-labelledby="riwayat-penyaluran-heading"
+                            class="table-wrapper">
                             <table class="transparency-table text-left text-xs font-bold">
                                 <caption class="sr-only">Daftar riwayat penyaluran donasi Program Tebar Cinta</caption>
                                 <thead>
-                                    <tr class="bg-surfaceSoft border-b-2 border-neoBlack text-[11px] font-black uppercase text-slate-700">
+                                    <tr
+                                        class="bg-surfaceSoft border-b-2 border-neoBlack text-[11px] font-black uppercase text-slate-700">
                                         <th scope="col" class="p-3">Tanggal</th>
                                         <th scope="col" class="p-3">Keterangan Penyaluran</th>
                                         <th scope="col" class="p-3">Dicatat Oleh</th>
@@ -674,15 +699,18 @@
     <!-- MODAL DONASI LANGSUNG (Accessible Neo-Brutalist Dialog) -->
     <div id="direct-donate-modal" role="dialog" aria-modal="true" aria-labelledby="modal-donate-title"
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neoBlack/60 backdrop-blur-sm hidden">
-        <div class="bg-surfaceBg neo-border rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-neo-xl relative max-h-[90vh] overflow-y-auto">
+        <div
+            class="bg-surfaceBg neo-border rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-neo-xl relative max-h-[90vh] overflow-y-auto">
             <!-- Header Modal -->
             <div class="flex items-start justify-between border-b-2 border-neoBlack pb-4">
                 <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-brandRed font-black text-[11px] rounded-lg uppercase tracking-wider neo-border-sm">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-brandRed font-black text-[11px] rounded-lg uppercase tracking-wider neo-border-sm">
                         <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
                         Donasi Bebas Tanpa Belanja
                     </span>
-                    <h3 id="modal-donate-title" class="text-xl sm:text-2xl font-black uppercase text-neoBlack tracking-tight">
+                    <h3 id="modal-donate-title"
+                        class="text-xl sm:text-2xl font-black uppercase text-neoBlack tracking-tight">
                         Formulir Donasi Langsung
                     </h3>
                 </div>
@@ -713,7 +741,8 @@
                     </label>
                     <input type="text" id="donor-name" required placeholder="Contoh: Anonim / Budi Pratama"
                         class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white min-h-[44px]">
-                    <p class="text-[11px] font-bold text-slate-600">Gunakan nama 'Anonim' jika kamu ingin berdonasi tanpa mencantumkan identitas asli.</p>
+                    <p class="text-[11px] font-bold text-slate-600">Gunakan nama 'Anonim' jika kamu ingin berdonasi
+                        tanpa mencantumkan identitas asli.</p>
                 </div>
 
                 <div class="space-y-1">
@@ -722,14 +751,16 @@
                     </label>
                     <input type="tel" id="donor-phone" required minlength="9" placeholder="08xxxxxxxxxx"
                         class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white min-h-[44px]">
-                    <p class="text-[11px] font-bold text-slate-600">Bukti struk dan kuitansi donasi akan dikirimkan ke nomor ini.</p>
+                    <p class="text-[11px] font-bold text-slate-600">Bukti struk dan kuitansi donasi akan dikirimkan ke
+                        nomor ini.</p>
                 </div>
 
                 <div class="space-y-1">
                     <label for="donor-note" class="font-black uppercase text-xs tracking-wider block">
                         Doa atau Pesan Kebaikan (Opsional)
                     </label>
-                    <textarea id="donor-note" rows="2" placeholder="Semoga berkah dan meringankan nutrisi balita prasejahtera."
+                    <textarea id="donor-note" rows="2"
+                        placeholder="Semoga berkah dan meringankan nutrisi balita prasejahtera."
                         class="w-full px-4 py-3 neo-border rounded-xl font-bold text-sm bg-white leading-relaxed"></textarea>
                 </div>
 
@@ -738,13 +769,17 @@
                         Metode Pembayaran Midtrans
                     </label>
                     <div class="grid grid-cols-2 gap-2">
-                        <label class="p-2.5 bg-white neo-border-sm rounded-xl flex items-center gap-2 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
-                            <input type="radio" name="modal_payment_method" value="all" checked class="accent-brandRed sr-only">
+                        <label
+                            class="p-2.5 bg-white neo-border-sm rounded-xl flex items-center gap-2 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
+                            <input type="radio" name="modal_payment_method" value="all" checked
+                                class="accent-brandRed sr-only">
                             <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
                             <span class="font-bold text-xs">Semua Channel</span>
                         </label>
-                        <label class="p-2.5 bg-white neo-border-sm rounded-xl flex items-center gap-2 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
-                            <input type="radio" name="modal_payment_method" value="qris" class="accent-brandRed sr-only">
+                        <label
+                            class="p-2.5 bg-white neo-border-sm rounded-xl flex items-center gap-2 cursor-pointer has-[:checked]:bg-brandRed has-[:checked]:text-white transition-colors min-h-[44px]">
+                            <input type="radio" name="modal_payment_method" value="qris"
+                                class="accent-brandRed sr-only">
                             <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
                             <span class="font-bold text-xs">QRIS / GoPay</span>
                         </label>
@@ -785,27 +820,6 @@
             cartBadge.classList.toggle('hidden', cartCount <= 0);
         }
 
-        // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
-        const marqueeWrapper = document.getElementById('marquee-wrapper');
-        const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
-        const tickerToggleLabel = document.getElementById('ticker-toggle-label');
-        let isMarqueePaused = false;
-
-        tickerToggleBtn.addEventListener('click', function () {
-            isMarqueePaused = !isMarqueePaused;
-            if (isMarqueePaused) {
-                marqueeWrapper.classList.add('is-paused');
-                tickerToggleLabel.textContent = 'Putar';
-                tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
-            } else {
-                marqueeWrapper.classList.remove('is-paused');
-                tickerToggleLabel.textContent = 'Jeda';
-                tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
-            }
-            lucide.createIcons();
-        });
 
         // Toast Feedback Notification
         function showToast(message, type = 'info') {

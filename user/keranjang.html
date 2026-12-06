@@ -44,6 +44,7 @@
         }
     </script>
     <style>
+        html { overflow-x: clip; max-width: 100%; }
         /* Neo-Brutalism Core Utilities */
         .neo-border {
             border: 3px solid #0F0F11;
@@ -126,13 +127,13 @@
 </head>
 
 <body
-    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
+    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-clip">
 
     <!-- TOP ACCESSIBLE INFORMATION TICKER -->
     <div
         class="bg-brandRed text-white neo-border border-t-0 border-x-0 py-2.5 overflow-hidden whitespace-nowrap font-black text-xs sm:text-sm tracking-wider uppercase relative">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
-            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1">
+            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1 min-w-0">
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Keranjang Belanja Donasi Tebar Cinta</span>
                     <span aria-hidden="true">•</span>
@@ -147,14 +148,7 @@
                     <span>Periksa Kembali Pesananmu Sebelum Melakukan Checkout</span>
                 </div>
             </div>
-            <!-- Pause/Resume Control (WCAG 2.2.2 Compliance) -->
-            <button type="button" id="ticker-toggle-btn"
-                class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0"
-                aria-label="Jeda banner animasi">
-                <i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span id="ticker-toggle-label">Jeda</span>
-            </button>
-        </div>
+</div>
     </div>
 
     <!-- NAVBAR -->
@@ -518,29 +512,8 @@
             }, 3500);
         }
 
-        // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
-        const marqueeWrapper = document.getElementById('marquee-wrapper');
-        const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
-        const tickerToggleLabel = document.getElementById('ticker-toggle-label');
-        let isMarqueePaused = false;
 
-        tickerToggleBtn.addEventListener('click', function () {
-            isMarqueePaused = !isMarqueePaused;
-            if (isMarqueePaused) {
-                marqueeWrapper.classList.add('is-paused');
-                tickerToggleLabel.textContent = 'Putar';
-                tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
-            } else {
-                marqueeWrapper.classList.remove('is-paused');
-                tickerToggleLabel.textContent = 'Jeda';
-                tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
-            }
-            lucide.createIcons();
-        });
-
-        // Drawer Menu Logic
+// Drawer Menu Logic
         const menuDrawer = document.getElementById('menu-drawer');
         const menuOverlay = document.getElementById('menu-overlay');
         const menuToggleBtn = document.getElementById('menu-toggle-btn');

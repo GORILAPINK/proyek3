@@ -44,6 +44,7 @@
         }
     </script>
     <style>
+        html { overflow-x: clip; max-width: 100%; }
         /* Neo-Brutalism Core Utilities */
         .neo-border {
             border: 3px solid #0F0F11;
@@ -125,13 +126,13 @@
 </head>
 
 <body
-    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
+    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-clip">
 
     <!-- TOP ACCESSIBLE INFORMATION TICKER -->
     <div
         class="bg-brandRed text-white neo-border border-t-0 border-x-0 py-2.5 overflow-hidden whitespace-nowrap font-black text-xs sm:text-sm tracking-wider uppercase relative">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
-            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1">
+            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1 min-w-0">
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Galeri Kegiatan Tebar Cinta</span>
                     <span aria-hidden="true">•</span>
@@ -146,32 +147,25 @@
                     <span>Aksi Nyata Pemenuhan Gizi Balita Prasejahtera</span>
                 </div>
             </div>
-            <!-- Pause/Resume Control (WCAG 2.2.2 Compliance) -->
-            <button type="button" id="ticker-toggle-btn"
-                class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0"
-                aria-label="Jeda banner animasi">
-                <i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span id="ticker-toggle-label">Jeda</span>
-            </button>
-        </div>
+</div>
     </div>
 
     <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-white neo-border border-x-0 border-t-0">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Logo -->
-            <a href="index.html" class="flex items-center gap-2.5 group" aria-label="Beranda Tebar Cinta">
-                <div class="w-11 h-11 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black transition-transform group-hover:scale-105"
+            <a href="index.html" class="flex items-center gap-2 sm:gap-2.5 group min-w-0" aria-label="Beranda Tebar Cinta">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black transition-transform group-hover:scale-105 shrink-0"
                     aria-hidden="true">
-                    <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+                    <i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
                 </div>
-                <span class="font-black text-2xl sm:text-3xl tracking-tight uppercase">
+                <span class="font-black text-lg sm:text-2xl lg:text-3xl tracking-tight uppercase truncate">
                     Tebar<span class="text-brandRed">Cinta</span>
                 </span>
             </a>
 
             <!-- Action Right (Mengarahkan ke login) -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <a href="dasboard.html"
                     class="hidden sm:flex px-4 py-2.5 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider items-center gap-2 min-h-[44px]"
                     aria-label="Kunjungi Katalog Toko">
@@ -179,14 +173,14 @@
                     <span>Katalog Toko</span>
                 </a>
                 <a href="../login/login.html"
-                    class="px-4 sm:px-5 py-2.5 bg-brandRed text-white font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 min-h-[44px]"
+                    class="px-3 sm:px-5 py-2.5 bg-brandRed text-white font-black neo-btn rounded-xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px]"
                     aria-label="Masuk ke Akun">
                     <span>Masuk</span>
                     <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
                 </a>
                 <!-- Drawer Menu Toggle Button -->
                 <button type="button" onclick="toggleMenu()"
-                    class="p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
+                    class="p-2.5 sm:p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
                     aria-label="Buka Menu Navigasi" aria-expanded="false" id="menu-toggle-btn">
                     <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
                 </button>
@@ -377,29 +371,8 @@
         // Inisialisasi ikon Lucide
         lucide.createIcons();
 
-        // Ticker Marquee Pause / Play Control (WCAG 2.2.2)
-        const marqueeWrapper = document.getElementById('marquee-wrapper');
-        const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
-        const tickerToggleLabel = document.getElementById('ticker-toggle-label');
-        let isMarqueePaused = false;
 
-        tickerToggleBtn.addEventListener('click', function () {
-            isMarqueePaused = !isMarqueePaused;
-            if (isMarqueePaused) {
-                marqueeWrapper.classList.add('is-paused');
-                tickerToggleLabel.textContent = 'Putar';
-                tickerToggleBtn.setAttribute('aria-label', 'Putar banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`;
-            } else {
-                marqueeWrapper.classList.remove('is-paused');
-                tickerToggleLabel.textContent = 'Jeda';
-                tickerToggleBtn.setAttribute('aria-label', 'Jeda banner animasi');
-                tickerToggleBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
-            }
-            lucide.createIcons();
-        });
-
-        // Carousel Slider Logic
+// Carousel Slider Logic
         const sliderTrack = document.getElementById('slider-track');
         const dotsContainer = document.getElementById('slider-dots');
         const slides = sliderTrack.children;

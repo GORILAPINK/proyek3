@@ -46,6 +46,7 @@
         }
     </script>
     <style>
+        html { overflow-x: clip; max-width: 100%; }
         /* Neo-Brutalism Core Utilities */
         .neo-border {
             border: 3px solid #0F0F11;
@@ -144,13 +145,13 @@
 </head>
 
 <body
-    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-hidden">
+    class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-clip">
 
     <!-- TOP ACCESSIBLE INFORMATION TICKER -->
     <div
         class="bg-brandRed text-white neo-border border-t-0 border-x-0 py-2.5 overflow-hidden whitespace-nowrap font-black text-xs sm:text-sm tracking-wider uppercase relative">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
-            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1">
+            <div id="marquee-wrapper" class="marquee-container overflow-hidden flex-1 min-w-0">
                 <div class="animate-marquee flex items-center gap-8">
                     <span>Pesanan Donasi Berhasil Diterima Tim Relawan</span>
                     <span aria-hidden="true">•</span>
