@@ -598,7 +598,13 @@
 
             const productCard = document.querySelector(`.product-card[data-id="${productId}"]`);
             const deleteBtn = productCard ? productCard.querySelector('button') : null;
-            if (deleteBtn) deleteBtn.disabled = true;
+            const originalDeleteHTML = deleteBtn ? deleteBtn.innerHTML : '';
+            if (deleteBtn) {
+                deleteBtn.disabled = true;
+                deleteBtn.classList.add('opacity-75');
+                deleteBtn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin" aria-hidden="true"></i><span>Menghapus...</span>`;
+                lucide.createIcons();
+            }
 
             try {
                 const res = await fetch(`${API_BASE_URL}/admin/produk/${encodeURIComponent(productId)}`, {
@@ -616,12 +622,22 @@
                 }
                 if (res.status === 403) {
                     showToast('Akses ditolak (403). Akun Anda tidak berhak menghapus produk.', 'error');
-                    if (deleteBtn) deleteBtn.disabled = false;
+                    if (deleteBtn) {
+                        deleteBtn.disabled = false;
+                        deleteBtn.classList.remove('opacity-75');
+                        deleteBtn.innerHTML = originalDeleteHTML;
+                        lucide.createIcons();
+                    }
                     return;
                 }
                 if (!res.ok) {
                     showToast(json.message || 'Gagal menghapus produk dari server.', 'error');
-                    if (deleteBtn) deleteBtn.disabled = false;
+                    if (deleteBtn) {
+                        deleteBtn.disabled = false;
+                        deleteBtn.classList.remove('opacity-75');
+                        deleteBtn.innerHTML = originalDeleteHTML;
+                        lucide.createIcons();
+                    }
                     return;
                 }
 

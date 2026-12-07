@@ -1196,6 +1196,10 @@
                 return;
             }
 
+            if (updateOrderStatus._busy) return;
+            updateOrderStatus._busy = true;
+            showToast(`Memperbarui status ${kodePesanan}...`, 'info');
+
             try {
                 const token = getAuthToken();
                 const res = await fetch(`${API_BASE_URL}/admin/pesanan/${idPesanan}/status`, {
@@ -1219,6 +1223,8 @@
             } catch (err) {
                 console.error(err);
                 showToast(err.message, 'error');
+            } finally {
+                updateOrderStatus._busy = false;
             }
         }
 
