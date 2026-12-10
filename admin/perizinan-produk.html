@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perizinan Unggah Produk — COMITHRIFT & Tebar Cinta</title>
+    <title>Persetujuan Produk Relawan — COMITHRIFT & Tebar Cinta</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,7 +24,7 @@
                 sessionStorage.setItem('comithrift_auth_notice', JSON.stringify({
                     title: 'Akses Terbatas',
                     badge: 'Kontrol Akses Admin',
-                    message: 'Halaman Perizinan Unggah Produk hanya dapat diakses oleh Administrator.'
+                    message: 'Halaman Persetujuan Produk hanya dapat diakses oleh Administrator.'
                 }));
                 window.location.replace('../login/login.html');
             }
@@ -109,15 +109,15 @@
 <body class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-clip">
 
     <!-- RUNNING TEXT BANNER -->
-    <div class="bg-brandRed text-white neo-border border-x-0 border-t-0 py-2 relative z-30">
+    <div class="bg-neoBlack text-white neo-border border-x-0 border-t-0 py-2 relative z-30">
         <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
             <div class="overflow-hidden flex-1 text-xs sm:text-sm font-black tracking-wide uppercase">
                 <div id="marquee-wrapper" class="animate-marquee flex items-center gap-8">
-                    <span>Panel Perizinan Unggah Produk Relawan • COMITHRIFT</span>
+                    <span>Panel Persetujuan Produk Relawan • COMITHRIFT</span>
                     <span aria-hidden="true">•</span>
                     <span>Kurasi &amp; Verifikasi Sebelum Tayang ke Katalog Publik</span>
                     <span aria-hidden="true">•</span>
-                    <span>Panel Perizinan Unggah Produk Relawan • COMITHRIFT</span>
+                    <span>Panel Persetujuan Produk Relawan • COMITHRIFT</span>
                 </div>
             </div>
             <button type="button" id="ticker-toggle-btn"
@@ -184,7 +184,7 @@
                 </a>
                 <a href="perizinan-produk.html" class="flex items-center gap-3 p-3 bg-brandRed text-white neo-border-sm rounded-xl min-h-[44px]">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span>Perizinan Produk</span>
+                    <span>Persetujuan Produk</span>
                 </a>
                 <a href="../volunteer/profile.html" class="flex items-center gap-3 p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                     <i data-lucide="shirt" class="w-4 h-4"></i>
@@ -217,15 +217,15 @@
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brandRed"></i>
                     Persetujuan Admin
                 </span>
-                <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-2">Perizinan Unggah Produk</h1>
-                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">Periksa kelayakan produk unggahan Relawan sebelum ditayangkan ke katalog publik.</p>
+                <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-2">Persetujuan Produk Relawan</h1>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">Tinjau dan verifikasi produk unggahan Relawan sebelum ditayangkan ke katalog publik.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
                 <span class="px-3 py-2 bg-amber-50 text-amber-900 neo-border-sm rounded-xl text-xs font-black uppercase">
-                    Antrean: <span id="count-pending">0</span>
+                    Menunggu: <span id="count-pending">0</span>
                 </span>
-                <select id="approval-filter-select" data-neo-select onchange="loadApprovalProducts(this.value)" aria-label="Filter Status Perizinan">
-                    <option value="menunggu_persetujuan" selected>Menunggu Izin</option>
+                <select id="approval-filter-select" data-neo-select onchange="loadApprovalProducts(this.value)" aria-label="Filter Status Persetujuan">
+                    <option value="menunggu_persetujuan" selected>Menunggu Persetujuan</option>
                     <option value="ditolak">Ditolak</option>
                     <option value="tersedia">Sudah Tayang</option>
                 </select>

@@ -1237,6 +1237,7 @@
                     }
                 }
 
+                const currentRole = localStorage.getItem('comithrift_role');
                 const payload = {
                     nama_produk: nameInput.value.trim(),
                     harga: parseInt(priceInput.value, 10),
@@ -1245,7 +1246,7 @@
                     kondisi: document.getElementById('p-condition').value,
                     kategori: document.getElementById('p-category').value,
                     foto: finalFotoUrl,
-                    status: 'tersedia'
+                    status: currentRole === 'Relawan' ? 'menunggu_persetujuan' : 'tersedia'
                 };
 
                 const apiBase = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || 'http://localhost:8080/api';
@@ -1268,7 +1269,7 @@
                     const isPendingApproval = createdStatus === 'menunggu_persetujuan';
                     showToast(
                         isPendingApproval
-                            ? `Sukses! "${payload.nama_produk}" dikirim dan sedang menunggu izin Admin.`
+                            ? `Sukses! "${payload.nama_produk}" dikirim dan menunggu persetujuan Admin.`
                             : `Sukses! "${payload.nama_produk}" berhasil ditambahkan ke database!`,
                         'success'
                     );
