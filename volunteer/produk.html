@@ -1264,7 +1264,14 @@
                     isSubmittingSuccess = true;
                     isFormDirty = false;
                     clearDraft();
-                    showToast(`Sukses! "${payload.nama_produk}" berhasil ditambahkan ke database!`, 'success');
+                    const createdStatus = (data && data.data && data.data.status) || '';
+                    const isPendingApproval = createdStatus === 'menunggu_persetujuan';
+                    showToast(
+                        isPendingApproval
+                            ? `Sukses! "${payload.nama_produk}" dikirim dan sedang menunggu izin Admin.`
+                            : `Sukses! "${payload.nama_produk}" berhasil ditambahkan ke database!`,
+                        'success'
+                    );
                     form.reset();
                     selectedImageFile = null;
                     setCategoryValue('Kaos');
@@ -1275,8 +1282,8 @@
                     previewImg.src = DEFAULT_PREVIEW_SVG;
                     updatePreview();
                     setTimeout(() => {
-                        window.location.href = 'profile.html';
-                    }, 1000);
+                        window.location.href = isPendingApproval ? 'profile.html?status=menunggu_persetujuan' : 'profile.html';
+                    }, 1100);
                 } else if (res.status === 401) {
                     showToast('Autentikasi gagal (401 Unauthorized). Silakan login ulang.', 'error');
                     setTimeout(() => handleLogout(), 1200);

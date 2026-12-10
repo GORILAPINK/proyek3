@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perizinan Unggah Produk — COMITHRIFT & Tebar Cinta</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Font: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Client-side RBAC Route Guard: Hanya Admin yang diizinkan -->
+    <script>
+        (function () {
+            const token = localStorage.getItem('comithrift_auth_token');
+            const role = localStorage.getItem('comithrift_role');
+            if (!token || role !== 'Admin') {
+                sessionStorage.setItem('comithrift_auth_notice', JSON.stringify({
+                    title: 'Akses Terbatas',
+                    badge: 'Kontrol Akses Admin',
+                    message: 'Halaman Perizinan Unggah Produk hanya dapat diakses oleh Administrator.'
+                }));
+                window.location.replace('../login/login.html');
+            }
+        })();
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brandRed: '#BA0000',
+                        brandRedDark: '#8E0000',
+                        surfaceBg: '#FFFDF9',
+                        surfaceSoft: '#F3EFE9',
+                        neoBlack: '#121212',
+                        slateDark: '#334155',
+                        accentGreen: '#15803D',
+                        accentAmber: '#B45309',
+                    },
+                    boxShadow: {
+                        'neo': '4px 4px 0px #121212',
+                        'neo-sm': '2px 2px 0px #121212',
+                        'neo-lg': '6px 6px 0px #121212',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { overflow-x: clip; max-width: 100%; }
+        body {
+            background-color: #FFFDF9;
+            color: #121212;
+        }
+        .neo-border { border: 3px solid #121212; }
+        .neo-border-sm { border: 2px solid #121212; }
+        .neo-card {
+            border: 3px solid #121212;
+            box-shadow: 5px 5px 0px #121212;
+        }
+        .neo-btn {
+            border: 3px solid #121212;
+            box-shadow: 4px 4px 0px #121212;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+        .neo-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #121212;
+        }
+        .neo-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #121212;
+        }
+        .neo-dialog::backdrop {
+            background-color: rgba(18, 18, 18, 0.78);
+            backdrop-filter: blur(4px);
+        }
+        @keyframes marquee-scroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee-scroll 25s linear infinite;
+        }
+        .is-paused {
+            animation-play-state: paused !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-marquee { animation: none; }
+        }
+    </style>
+    <script src="../supabase-config.js"></script>
+</head>
+
+<body class="bg-surfaceBg text-neoBlack font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brandRed selection:text-white overflow-x-clip">
+
+    <!-- RUNNING TEXT BANNER -->
+    <div class="bg-brandRed text-white neo-border border-x-0 border-t-0 py-2 relative z-30">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between">
+            <div class="overflow-hidden flex-1 text-xs sm:text-sm font-black tracking-wide uppercase">
+                <div id="marquee-wrapper" class="animate-marquee flex items-center gap-8">
+                    <span>Panel Perizinan Unggah Produk Relawan • COMITHRIFT</span>
+                    <span aria-hidden="true">•</span>
+                    <span>Kurasi &amp; Verifikasi Sebelum Tayang ke Katalog Publik</span>
+                    <span aria-hidden="true">•</span>
+                    <span>Panel Perizinan Unggah Produk Relawan • COMITHRIFT</span>
+                </div>
+            </div>
+            <button type="button" id="ticker-toggle-btn"
+                class="ml-4 px-2.5 py-1 bg-white text-neoBlack neo-border-sm rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-surfaceSoft transition-colors flex items-center gap-1 shrink-0"
+                aria-label="Jeda banner animasi">
+                <i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span id="ticker-toggle-label">Jeda</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-40 bg-white neo-border border-x-0 border-t-0">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+            <a href="dasboard-admin.html" class="flex items-center gap-2 sm:gap-2.5 group min-w-0" aria-label="Kembali ke Dashboard Admin">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brandRed text-white neo-border rounded-xl flex items-center justify-center font-black shrink-0">
+                    <i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <span class="font-black text-lg sm:text-2xl tracking-tight uppercase truncate">
+                    COMI<span class="text-brandRed">THRIFT</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <a href="dasboard-admin.html"
+                    class="px-3 sm:px-4 py-2 bg-surfaceSoft text-neoBlack font-black neo-btn rounded-xl text-xs uppercase tracking-wider flex items-center gap-1.5 min-h-[44px]">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Dashboard Admin</span>
+                </a>
+                <button type="button" onclick="toggleMenu()"
+                    class="p-2.5 sm:p-3 bg-surfaceSoft neo-btn rounded-xl flex items-center justify-center min-h-[44px] min-w-[44px]"
+                    aria-label="Buka Menu Navigasi" aria-expanded="false" id="menu-toggle-btn">
+                    <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SIDEBAR DRAWER -->
+    <div id="menu-overlay" onclick="toggleMenu()"
+        class="fixed inset-0 bg-neoBlack/60 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"
+        aria-hidden="true"></div>
+    <aside id="menu-drawer"
+        class="fixed top-0 right-0 w-80 sm:w-96 max-w-[85vw] h-full bg-white z-50 neo-border border-y-0 border-r-0 translate-x-full transition-transform duration-300 ease-in-out p-6 flex flex-col justify-between overflow-y-auto"
+        aria-label="Menu Admin" aria-hidden="true">
+        <div class="space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brandRed text-white neo-border-sm rounded-lg flex items-center justify-center font-black">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                    </div>
+                    <span class="font-black text-lg uppercase tracking-tight">Menu Admin</span>
+                </div>
+                <button type="button" onclick="toggleMenu()"
+                    class="p-2 neo-border-sm rounded-lg hover:bg-surfaceSoft min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    aria-label="Tutup Menu" id="drawer-close-btn">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <nav class="space-y-2.5 font-black text-sm uppercase">
+                <a href="dasboard-admin.html" class="flex items-center gap-3 p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                    <span>Dashboard Admin</span>
+                </a>
+                <a href="perizinan-produk.html" class="flex items-center gap-3 p-3 bg-brandRed text-white neo-border-sm rounded-xl min-h-[44px]">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Perizinan Produk</span>
+                </a>
+                <a href="../volunteer/profile.html" class="flex items-center gap-3 p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
+                    <i data-lucide="shirt" class="w-4 h-4"></i>
+                    <span>Katalog Relawan</span>
+                </a>
+                <a href="../user/dasboard.html" class="flex items-center gap-3 p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
+                    <i data-lucide="store" class="w-4 h-4"></i>
+                    <span>Toko Publik</span>
+                </a>
+            </nav>
+        </div>
+        <div class="border-t-2 border-slate-100 pt-4">
+            <button type="button" onclick="handleLogout()"
+                class="w-full py-3 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 min-h-[44px]">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Keluar Admin</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- TOAST -->
+    <div id="toast-region" aria-live="polite" aria-atomic="true"
+        class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex flex-col gap-2 max-w-sm sm:w-full pointer-events-none"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex-1 w-full space-y-8">
+        <header class="border-b-4 border-neoBlack pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-900 neo-border-sm rounded-lg text-xs font-black uppercase">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brandRed"></i>
+                    Persetujuan Admin
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-2">Perizinan Unggah Produk</h1>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">Periksa kelayakan produk unggahan Relawan sebelum ditayangkan ke katalog publik.</p>
+            </div>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Status Perizinan">
+                <button type="button" data-approval-filter="menunggu_persetujuan" onclick="loadApprovalProducts('menunggu_persetujuan')"
+                    class="approval-tab px-4 py-2 bg-brandRed text-white neo-border-sm rounded-xl text-xs font-black uppercase min-h-[44px]">
+                    Menunggu Izin (<span id="count-pending">0</span>)
+                </button>
+                <button type="button" data-approval-filter="ditolak" onclick="loadApprovalProducts('ditolak')"
+                    class="approval-tab px-4 py-2 bg-white text-neoBlack neo-border-sm rounded-xl text-xs font-black uppercase hover:bg-surfaceSoft min-h-[44px]">
+                    Ditolak
+                </button>
+                <button type="button" data-approval-filter="tersedia" onclick="loadApprovalProducts('tersedia')"
+                    class="approval-tab px-4 py-2 bg-white text-neoBlack neo-border-sm rounded-xl text-xs font-black uppercase hover:bg-surfaceSoft min-h-[44px]">
+                    Sudah Tayang
+                </button>
+            </div>
+        </header>
+
+        <!-- GRID / LIST -->
+        <div id="approval-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- EMPTY STATE -->
+        <div id="approval-empty" class="hidden bg-white neo-card rounded-3xl p-10 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto bg-surfaceSoft neo-border rounded-2xl flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-7 h-7 text-accentGreen"></i>
+            </div>
+            <h2 class="font-black text-lg uppercase">Tidak Ada Antrean Produk</h2>
+            <p id="approval-empty-desc" class="text-xs sm:text-sm font-bold text-slate-600 max-w-md mx-auto">
+                Belum ada produk unggahan Relawan yang menunggu persetujuan pada status ini.
+            </p>
+        </div>
+    </main>
+
+    <!-- DIALOG PENOLAKAN PRODUK -->
+    <dialog id="reject-dialog" aria-labelledby="reject-dialog-title"
+        class="neo-dialog bg-white neo-card rounded-3xl max-w-md w-[calc(100%-2rem)] p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3 border-b-2 border-slate-100 pb-3">
+            <div>
+                <span class="px-2 py-0.5 bg-red-50 text-brandRed neo-border-sm rounded text-[10px] font-black uppercase">Tolak Produk</span>
+                <h2 id="reject-dialog-title" class="font-black text-lg uppercase mt-1">Alasan Penolakan</h2>
+            </div>
+            <button type="button" onclick="closeRejectDialog()" class="p-2 neo-border-sm rounded-lg hover:bg-surfaceSoft min-h-[40px] min-w-[40px] flex items-center justify-center" aria-label="Tutup">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <p id="reject-product-name" class="text-xs font-black text-slate-700"></p>
+        <div class="space-y-1.5">
+            <label for="reject-reason-input" class="text-xs font-black uppercase block">Catatan untuk Relawan (Opsional)</label>
+            <textarea id="reject-reason-input" rows="3" placeholder="Contoh: Foto kurang jelas atau harga tidak sesuai standar kurasi..."
+                class="w-full px-3 py-2.5 bg-surfaceSoft neo-border-sm rounded-xl text-xs font-bold focus:bg-white focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeRejectDialog()" class="px-4 py-2.5 bg-surfaceSoft neo-btn rounded-xl font-black text-xs uppercase min-h-[44px]">Batal</button>
+            <button type="button" id="confirm-reject-btn" onclick="submitRejection()" class="px-4 py-2.5 bg-brandRed text-white neo-btn rounded-xl font-black text-xs uppercase min-h-[44px]">Tolak Produk</button>
+        </div>
+    </dialog>
+
+    <footer class="bg-neoBlack text-white neo-border border-x-0 border-b-0 py-6 text-center text-xs font-bold text-slate-400">
+        <p>&copy; 2026 COMITHRIFT. Program Tebar Cinta.</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        const API_BASE_URL = (window.COMITHRIFT_CONFIG && window.COMITHRIFT_CONFIG.API_BASE_URL) || 'http://localhost:8080/api';
+        let currentFilter = 'menunggu_persetujuan';
+        let pendingRejectProduct = null;
+
+        // Ticker Marquee Pause / Play (Admin only)
+        const marqueeWrapper = document.getElementById('marquee-wrapper');
+        const tickerToggleBtn = document.getElementById('ticker-toggle-btn');
+        const tickerToggleLabel = document.getElementById('ticker-toggle-label');
+        let isMarqueePaused = false;
+        if (tickerToggleBtn && marqueeWrapper) {
+            tickerToggleBtn.addEventListener('click', function () {
+                isMarqueePaused = !isMarqueePaused;
+                marqueeWrapper.classList.toggle('is-paused', isMarqueePaused);
+                if (tickerToggleLabel) tickerToggleLabel.textContent = isMarqueePaused ? 'Putar' : 'Jeda';
+                tickerToggleBtn.innerHTML = isMarqueePaused
+                    ? `<i data-lucide="play" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Putar</span>`
+                    : `<i data-lucide="pause" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Jeda</span>`;
+                lucide.createIcons();
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const region = document.getElementById('toast-region');
+            const toast = document.createElement('div');
+            toast.className = `p-4 neo-border rounded-xl font-bold text-xs shadow-neo pointer-events-auto flex items-center gap-2 ${
+                type === 'success' ? 'bg-accentGreen text-white' : type === 'error' ? 'bg-brandRed text-white' : 'bg-white text-neoBlack'
+            }`;
+            toast.textContent = message;
+            if (region) region.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function formatRupiah(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(num || 0));
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('comithrift_auth_token');
+            localStorage.removeItem('comithrift_role');
+            localStorage.removeItem('comithrift_user_name');
+            localStorage.removeItem('comithrift_user_email');
+            window.location.replace('../login/login.html');
+        }
+
+        function setActiveTab(status) {
+            document.querySelectorAll('.approval-tab').forEach(btn => {
+                const active = btn.dataset.approvalFilter === status;
+                btn.classList.toggle('bg-brandRed', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('text-neoBlack', !active);
+            });
+        }
+
+        async function loadApprovalProducts(status = currentFilter) {
+            currentFilter = status;
+            setActiveTab(status);
+            const grid = document.getElementById('approval-grid');
+            const emptyBox = document.getElementById('approval-empty');
+            if (emptyBox) emptyBox.classList.add('hidden');
+            if (grid) {
+                grid.innerHTML = Array.from({ length: 3 }, () => `
+                    <div class="bg-white neo-card rounded-3xl p-5 space-y-4 animate-pulse" aria-hidden="true">
+                        <div class="w-full aspect-[4/3] bg-slate-200 rounded-2xl"></div>
+                        <div class="h-5 w-3/4 bg-slate-200 rounded"></div>
+                        <div class="h-4 w-1/2 bg-slate-200 rounded"></div>
+                        <div class="h-11 w-full bg-slate-200 rounded-xl"></div>
+                    </div>
+                `).join('');
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/produk?status=${encodeURIComponent(status)}`);
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.message || 'Gagal memuat daftar produk');
+                const list = Array.isArray(json.data) ? json.data : [];
+
+                if (status === 'menunggu_persetujuan') {
+                    const countEl = document.getElementById('count-pending');
+                    if (countEl) countEl.textContent = String(list.length);
+                }
+
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                if (list.length === 0) {
+                    if (emptyBox) emptyBox.classList.remove('hidden');
+                    lucide.createIcons();
+                    return;
+                }
+
+                list.forEach(p => {
+                    const card = document.createElement('article');
+                    card.className = 'bg-white neo-card rounded-3xl overflow-hidden flex flex-col justify-between';
+
+                    const actionHtml = status === 'menunggu_persetujuan'
+                        ? `<div class="grid grid-cols-2 gap-2.5 pt-2">
+                               <button type="button" onclick="approveProduct(${p.id_produk}, '${(p.nama_produk || '').replace(/'/g, "\\'")}')"
+                                   class="py-2.5 px-3 bg-accentGreen text-white neo-btn rounded-xl font-black text-xs uppercase flex items-center justify-center gap-1.5 min-h-[44px]">
+                                   <i data-lucide="check" class="w-4 h-4"></i>
+                                   <span>Setujui</span>
+                               </button>
+                               <button type="button" onclick="openRejectDialog(${p.id_produk}, '${(p.nama_produk || '').replace(/'/g, "\\'")}')"
+                                   class="py-2.5 px-3 bg-red-50 text-brandRed neo-btn rounded-xl font-black text-xs uppercase flex items-center justify-center gap-1.5 hover:bg-brandRed hover:text-white min-h-[44px]">
+                                   <i data-lucide="x" class="w-4 h-4"></i>
+                                   <span>Tolak</span>
+                               </button>
+                           </div>`
+                        : status === 'ditolak'
+                        ? `<div class="pt-2 space-y-2">
+                               ${p.catatan_admin ? `<p class="text-[11px] font-bold text-brandRed bg-red-50 p-2 rounded-lg border border-red-200">Catatan: ${p.catatan_admin}</p>` : ''}
+                               <button type="button" onclick="approveProduct(${p.id_produk}, '${(p.nama_produk || '').replace(/'/g, "\\'")}')"
+                                   class="w-full py-2.5 px-3 bg-accentGreen text-white neo-btn rounded-xl font-black text-xs uppercase flex items-center justify-center gap-1.5 min-h-[44px]">
+                                   <i data-lucide="check" class="w-4 h-4"></i>
+                                   <span>Setujui &amp; Tayangkan</span>
+                               </button>
+                           </div>`
+                        : `<div class="pt-2">
+                               <span class="inline-block px-3 py-1 bg-emerald-50 text-emerald-900 neo-border-sm rounded-lg text-[11px] font-black uppercase">Sudah Tayang di Katalog</span>
+                           </div>`;
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="w-full aspect-[4/3] bg-surfaceSoft neo-border border-x-0 border-t-0 overflow-hidden">
+                                <img src="${p.foto || ''}" referrerpolicy="no-referrer" alt="${p.nama_produk || 'Produk'}"
+                                    onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80'"
+                                    class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2 py-0.5 bg-surfaceSoft neo-border-sm rounded text-[10px] font-black uppercase">${p.kategori || 'Produk'}</span>
+                                    <span class="font-black text-sm text-brandRed">${formatRupiah(p.harga)}</span>
+                                </div>
+                                <h2 class="font-black text-base uppercase tracking-tight line-clamp-1">${p.nama_produk || '-'}</h2>
+                                <p class="text-[11px] font-black text-slate-600 uppercase">Ukuran: ${p.ukuran || '-'} • ${p.kondisi || '-'}</p>
+                                <p class="text-xs font-bold text-slate-500 line-clamp-2">${p.deskripsi || '-'}</p>
+                            </div>
+                        </div>
+                        <div class="p-5 pt-0">${actionHtml}</div>
+                    `;
+                    grid.appendChild(card);
+                });
+                lucide.createIcons();
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Gagal memuat daftar produk.', 'error');
+            }
+        }
+
+        async function approveProduct(idProduk, namaProduk) {
+            const ok = typeof comithriftConfirm === 'function'
+                ? await comithriftConfirm({
+                    badge: 'Persetujuan Produk',
+                    title: 'Setujui & Tayangkan?',
+                    message: `Produk "${namaProduk}" akan langsung ditayangkan ke katalog publik COMITHRIFT.`,
+                    confirmLabel: 'Ya, Setujui',
+                    cancelLabel: 'Batal',
+                    tone: 'primary'
+                })
+                : true;
+            if (!ok) return;
+
+            try {
+                const token = localStorage.getItem('comithrift_auth_token');
+                const res = await fetch(`${API_BASE_URL}/admin/produk/${encodeURIComponent(idProduk)}/persetujuan`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ keputusan: 'disetujui' })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error((json.error && json.error.message) || json.message || 'Gagal menyetujui produk');
+                showToast(`"${namaProduk}" disetujui dan tayang ke katalog publik!`, 'success');
+                loadApprovalProducts(currentFilter);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function openRejectDialog(idProduk, namaProduk) {
+            pendingRejectProduct = { idProduk, namaProduk };
+            const dialog = document.getElementById('reject-dialog');
+            const nameEl = document.getElementById('reject-product-name');
+            const reasonEl = document.getElementById('reject-reason-input');
+            if (nameEl) nameEl.textContent = `Produk: ${namaProduk}`;
+            if (reasonEl) reasonEl.value = '';
+            if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+        }
+
+        function closeRejectDialog() {
+            const dialog = document.getElementById('reject-dialog');
+            if (dialog && typeof dialog.close === 'function') dialog.close();
+            pendingRejectProduct = null;
+        }
+
+        async function submitRejection() {
+            if (!pendingRejectProduct) return;
+            const { idProduk, namaProduk } = pendingRejectProduct;
+            const reason = (document.getElementById('reject-reason-input')?.value || '').trim();
+            const btn = document.getElementById('confirm-reject-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+
+            try {
+                const token = localStorage.getItem('comithrift_auth_token');
+                const res = await fetch(`${API_BASE_URL}/admin/produk/${encodeURIComponent(idProduk)}/persetujuan`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ keputusan: 'ditolak', catatan_admin: reason })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error((json.error && json.error.message) || json.message || 'Gagal menolak produk');
+                closeRejectDialog();
+                showToast(`"${namaProduk}" ditolak.`, 'info');
+                loadApprovalProducts(currentFilter);
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Tolak Produk'; }
+            }
+        }
+
+        // Drawer Menu
+        const menuDrawer = document.getElementById('menu-drawer');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const menuToggleBtn = document.getElementById('menu-toggle-btn');
+        const drawerCloseBtn = document.getElementById('drawer-close-btn');
+        let isMenuOpen = false;
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            menuDrawer.classList.toggle('translate-x-full', !isMenuOpen);
+            menuDrawer.setAttribute('aria-hidden', String(!isMenuOpen));
+            menuOverlay.classList.toggle('opacity-0', !isMenuOpen);
+            menuOverlay.classList.toggle('pointer-events-none', !isMenuOpen);
+            menuOverlay.setAttribute('aria-hidden', String(!isMenuOpen));
+            menuToggleBtn.setAttribute('aria-expanded', String(isMenuOpen));
+            document.body.classList.toggle('overflow-hidden', isMenuOpen);
+            if (isMenuOpen && drawerCloseBtn) drawerCloseBtn.focus();
+            else if (!isMenuOpen) menuToggleBtn.focus();
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isMenuOpen) toggleMenu();
+        });
+
+        loadApprovalProducts('menunggu_persetujuan');
+    </script>
+    <script src="../comithrift-dialog.js"></script>
+</body>
+</html>

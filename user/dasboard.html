@@ -12,6 +12,9 @@
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Chart.js CDN untuk Grafik Transparansi Donasi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
     <!-- Custom Font: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap"
         rel="stylesheet">
@@ -627,6 +630,31 @@
                     </div>
                 </div>
 
+                <!-- Grafik Ringkas Perkembangan Donasi Bulanan (Khusus Publik) -->
+                <div class="bg-white neo-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-surfaceSoft neo-border-sm rounded-md text-[10px] font-black uppercase tracking-wider text-brandRed">
+                                <i data-lucide="bar-chart-2" class="w-3 h-3" aria-hidden="true"></i>
+                                Laporan Bulanan
+                            </span>
+                            <h3 class="font-black text-lg sm:text-xl uppercase tracking-tight">Tren Donasi Terkumpul &amp; Tersalurkan</h3>
+                            <p class="text-xs font-bold text-slate-600">Perbandingan donasi masuk dan penyaluran ke yayasan selama beberapa bulan terakhir.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <span id="user-chart-ratio-badge" class="px-3 py-1.5 bg-emerald-50 text-emerald-900 neo-border-sm rounded-xl text-xs font-black uppercase">
+                                Rasio Tersalur: -
+                            </span>
+                        </div>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="user-donation-chart" role="img" aria-label="Grafik donasi terkumpul dan tersalurkan per bulan"></canvas>
+                        <p id="user-chart-empty" class="hidden absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-500 text-center px-4">
+                            Grafik donasi bulanan belum tersedia saat ini.
+                        </p>
+                    </div>
+                </div>
+
                 <!-- Info Yayasan & Tabel Riwayat Penyaluran (Komposisi Asimetris 4/12 + 8/12) -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- Info Program / Yayasan -->
@@ -1118,6 +1146,107 @@
             showToast(`"${product.nama_produk}" dimasukkan ke keranjang!`, 'success');
         }
 
+        let userDonationChartInstance = null;
+
+        function formatCompactRupiah(val) {
+            const num = Number(val || 0);
+            if (num >= 1000000) return `Rp ${(num / 1000000).toFixed(1).replace(/\.0$/, '')}jt`;
+            if (num >= 1000) return `Rp ${Math.round(num / 1000)}rb`;
+            return `Rp ${num}`;
+        }
+
+        function renderUserMonthlyChart(perBulan, ringkasan) {
+            const canvas = document.getElementById('user-donation-chart');
+            const emptyMsg = document.getElementById('user-chart-empty');
+            const ratioBadge = document.getElementById('user-chart-ratio-badge');
+
+            const terkumpulTotal = Number((ringkasan && ringkasan.total_terkumpul) || 0);
+            const tersalurkanTotal = Number((ringkasan && ringkasan.total_tersalurkan) || 0);
+            const ratio = terkumpulTotal > 0 ? Math.min(100, Math.round((tersalurkanTotal / terkumpulTotal) * 100)) : 0;
+            if (ratioBadge) ratioBadge.textContent = `Rasio Tersalur: ${ratio}%`;
+
+            if (!canvas || typeof Chart === 'undefined' || !Array.isArray(perBulan) || perBulan.length === 0) {
+                if (emptyMsg) emptyMsg.classList.remove('hidden');
+                return;
+            }
+            if (emptyMsg) emptyMsg.classList.add('hidden');
+
+            const sliced = perBulan.slice(-6);
+            const labels = sliced.map(item => item.label || item.bulan);
+            const dataTerkumpul = sliced.map(item => Number(item.terkumpul || 0));
+            const dataTersalurkan = sliced.map(item => Number(item.tersalurkan || 0));
+
+            if (userDonationChartInstance) {
+                userDonationChartInstance.destroy();
+            }
+
+            userDonationChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Donasi Terkumpul',
+                            data: dataTerkumpul,
+                            backgroundColor: '#BA0000',
+                            borderColor: '#121212',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Sudah Tersalurkan',
+                            data: dataTersalurkan,
+                            backgroundColor: '#15803D',
+                            borderColor: '#121212',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+                                color: '#121212',
+                                boxWidth: 14,
+                                boxHeight: 14
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#121212',
+                            titleFont: { family: 'Plus Jakarta Sans', weight: '800', size: 12 },
+                            bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 12 },
+                            padding: 10,
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#121212' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#E2E8F0' },
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+                                color: '#475569',
+                                callback: (value) => formatCompactRupiah(value)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
         // Muat Ringkasan Transparansi Donasi & Jumlah Produk Terjual dari REST API
         async function loadDonationTransparency() {
             const errorBox = document.getElementById('transparency-error');
@@ -1180,6 +1309,9 @@
 
                 const riwayat = Array.isArray(ringkasan.riwayat_penyaluran) ? ringkasan.riwayat_penyaluran : [];
                 if (countBadge) countBadge.textContent = `${riwayat.length} Catatan`;
+
+                const perBulan = Array.isArray(ringkasan.donasi_per_bulan) ? ringkasan.donasi_per_bulan : [];
+                renderUserMonthlyChart(perBulan, ringkasan);
 
                 if (historyBody) {
                     if (riwayat.length === 0) {

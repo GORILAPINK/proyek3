@@ -274,6 +274,8 @@
                 </p>
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter Status Produk">
                     <button type="button" data-status-filter="tersedia" class="status-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider min-h-[36px]" aria-pressed="true">Tersedia</button>
+                    <button type="button" data-status-filter="menunggu_persetujuan" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Menunggu Izin</button>
+                    <button type="button" data-status-filter="ditolak" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Ditolak</button>
                     <button type="button" data-status-filter="dipesan" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Dipesan</button>
                     <button type="button" data-status-filter="terjual" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Terjual</button>
                 </div>
@@ -493,6 +495,12 @@
 
             priceRow.append(priceCol, statusBadge);
             body.append(title, meta, desc, priceRow);
+            if (statusText === 'ditolak' && product.catatan_admin) {
+                const noteBox = document.createElement('p');
+                noteBox.className = 'text-[11px] font-bold text-brandRed bg-red-50 border border-red-200 rounded-lg p-2';
+                noteBox.textContent = `Catatan Admin: ${product.catatan_admin}`;
+                body.appendChild(noteBox);
+            }
             topWrap.append(imgBox, body);
 
             const actionsWrap = document.createElement('div');
@@ -664,7 +672,17 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             syncNavbarProfile();
-            loadProducts('tersedia');
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialStatusParam = urlParams.get('status') || 'tersedia';
+            document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+                const active = btn.dataset.statusFilter === initialStatusParam;
+                btn.classList.toggle('bg-brandRed', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('text-neoBlack', !active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            loadProducts(initialStatusParam);
         });
 
         // Drawer Menu Logic

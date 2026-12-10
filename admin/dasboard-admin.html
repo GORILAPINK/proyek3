@@ -12,6 +12,9 @@
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Chart.js CDN untuk Grafik Analitik Bulanan Admin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
     <!-- Custom Font: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap"
         rel="stylesheet">
@@ -355,6 +358,21 @@
                         <span>Penyaluran Donasi</span>
                     </div>
                 </button>
+                <button type="button" onclick="switchAdminTab('grafik'); toggleMenu();"
+                    class="w-full flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors text-left min-h-[44px]">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Grafik Bulanan</span>
+                    </div>
+                </button>
+                <a href="perizinan-produk.html"
+                    class="flex items-center justify-between p-3 bg-amber-50 text-amber-900 neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Perizinan Produk</span>
+                    </div>
+                    <span id="pending-approval-badge" class="px-2 py-0.5 bg-brandRed text-white text-[10px] font-black rounded-md">0</span>
+                </a>
                 <a href="../volunteer/produk.html"
                     class="flex items-center justify-between p-3 bg-surfaceSoft neo-border-sm rounded-xl hover:bg-brandRed hover:text-white transition-colors min-h-[44px]">
                     <div class="flex items-center gap-3">
@@ -489,6 +507,18 @@
                 <i data-lucide="hand-heart" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
                 <span>Penyaluran Donasi & Riwayat</span>
             </button>
+            <button type="button" role="tab" id="tab-grafik" aria-selected="false" aria-controls="panel-grafik"
+                onclick="switchAdminTab('grafik')"
+                class="px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-accentBlue" aria-hidden="true"></i>
+                <span>Grafik &amp; Analitik Bulanan</span>
+            </button>
+            <a href="perizinan-produk.html"
+                class="px-5 py-3 bg-amber-50 text-amber-900 neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]">
+                <i data-lucide="shield-check" class="w-4 h-4 text-brandRed" aria-hidden="true"></i>
+                <span>Perizinan Produk</span>
+                <span id="tab-pending-approval-badge" class="px-2 py-0.5 bg-brandRed text-white text-[10px] font-black rounded-md">0</span>
+            </a>
         </div>
 
         <!-- TAB PANEL 1: KELOLA PESANAN MASUK (GET /api/admin/pesanan, PATCH status) -->
@@ -711,6 +741,81 @@
             </div>
         </section>
 
+        <!-- TAB PANEL 3: GRAFIK & ANALITIK BULANAN LENGKAP (Khusus Admin) -->
+        <section id="panel-grafik" role="tabpanel" aria-labelledby="tab-grafik" class="hidden space-y-6">
+            <div class="bg-white neo-card rounded-3xl p-5 sm:p-8 space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-slate-100 pb-5">
+                    <div class="space-y-1">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-surfaceSoft neo-border-sm rounded-md text-[10px] font-black uppercase tracking-wider text-brandRed">
+                            <i data-lucide="line-chart" class="w-3 h-3" aria-hidden="true"></i>
+                            Analitik Keuangan Admin
+                        </span>
+                        <h2 class="font-black text-xl sm:text-2xl uppercase tracking-tight">Laporan Grafik Donasi &amp; Penjualan Bulanan</h2>
+                        <p class="text-xs font-bold text-slate-600">Pantau performa donasi terkumpul, penyaluran yayasan, dan omzet penjualan produk tiap bulan.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="admin-chart-range" onchange="renderAdminMonthlyAnalytics()" aria-label="Pilih rentang bulan grafik"
+                            class="px-3 py-2 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs uppercase min-h-[44px]">
+                            <option value="6">6 Bulan Terakhir</option>
+                            <option value="12">12 Bulan Terakhir</option>
+                            <option value="all">Semua Bulan</option>
+                        </select>
+                        <select id="admin-chart-mode" onchange="renderAdminMonthlyAnalytics()" aria-label="Pilih metrik grafik"
+                            class="px-3 py-2 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs uppercase min-h-[44px]">
+                            <option value="full">Lengkap (Donasi + Penjualan)</option>
+                            <option value="donation">Fokus Donasi &amp; Penyaluran</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3 KPI Analitik Bulanan -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-surfaceSoft neo-border-sm rounded-2xl p-4 space-y-1">
+                        <p class="text-[10px] font-black uppercase text-slate-600">Rata-Rata Donasi / Bulan</p>
+                        <p id="kpi-avg-donasi" class="text-xl font-black text-brandRed">Rp 0</p>
+                    </div>
+                    <div class="bg-emerald-50 neo-border-sm rounded-2xl p-4 space-y-1">
+                        <p class="text-[10px] font-black uppercase text-emerald-900">Rasio Penyaluran Periode</p>
+                        <p id="kpi-rasio-salur" class="text-xl font-black text-accentGreen">0%</p>
+                    </div>
+                    <div class="bg-blue-50 neo-border-sm rounded-2xl p-4 space-y-1">
+                        <p class="text-[10px] font-black uppercase text-blue-900">Transaksi Lunas Periode</p>
+                        <p id="kpi-total-trx" class="text-xl font-black text-accentBlue">0 Transaksi</p>
+                    </div>
+                </div>
+
+                <!-- Canvas Chart.js -->
+                <div class="relative h-72 sm:h-80 w-full">
+                    <canvas id="admin-monthly-chart" role="img" aria-label="Grafik bulanan donasi terkumpul, tersalurkan, dan omzet penjualan"></canvas>
+                </div>
+
+                <!-- Tabel Rincian Bulanan Responsif -->
+                <div class="space-y-3 pt-2">
+                    <h3 id="admin-monthly-table-caption" class="font-black text-sm uppercase tracking-wider text-neoBlack">Rincian Data Per Bulan</h3>
+                    <div tabindex="0" role="region" aria-labelledby="admin-monthly-table-caption" class="table-wrapper">
+                        <table class="admin-table text-left text-xs font-bold">
+                            <caption class="sr-only">Tabel rincian bulanan donasi terkumpul, tersalurkan, dan penjualan produk</caption>
+                            <thead>
+                                <tr class="bg-surfaceSoft border-b-4 border-neoBlack text-[11px] font-black uppercase text-slate-700">
+                                    <th scope="col" class="p-3.5">Bulan</th>
+                                    <th scope="col" class="p-3.5 text-center">Transaksi</th>
+                                    <th scope="col" class="p-3.5 text-right">Omzet Penjualan</th>
+                                    <th scope="col" class="p-3.5 text-right">Donasi Terkumpul</th>
+                                    <th scope="col" class="p-3.5 text-right">Sudah Tersalurkan</th>
+                                    <th scope="col" class="p-3.5 text-right">Selisih Bulan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-monthly-table-body" class="divide-y divide-slate-200">
+                                <tr>
+                                    <td colspan="6" class="p-6 text-center text-slate-600">Memuat data bulanan...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- MODAL DETAIL PESANAN MENGGUNAKAN NATIVE <dialog> (Modern Web Guidance) -->
@@ -867,30 +972,167 @@
             }
         }
 
+        let adminMonthlyRows = [];
+        let adminMonthlyChartInstance = null;
+
         // Switch Tabs
         function switchAdminTab(tabName) {
-            const tabPesanan = document.getElementById('tab-pesanan');
-            const tabDonasi = document.getElementById('tab-donasi');
-            const panelPesanan = document.getElementById('panel-pesanan');
-            const panelDonasi = document.getElementById('panel-donasi');
+            const tabs = {
+                pesanan: { btn: document.getElementById('tab-pesanan'), panel: document.getElementById('panel-pesanan') },
+                donasi: { btn: document.getElementById('tab-donasi'), panel: document.getElementById('panel-donasi') },
+                grafik: { btn: document.getElementById('tab-grafik'), panel: document.getElementById('panel-grafik') }
+            };
+
+            Object.entries(tabs).forEach(([key, entry]) => {
+                if (!entry.btn || !entry.panel) return;
+                const active = key === tabName;
+                entry.btn.setAttribute('aria-selected', String(active));
+                entry.btn.className = active
+                    ? 'px-5 py-3 bg-neoBlack text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]'
+                    : 'px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
+                entry.panel.classList.toggle('hidden', !active);
+            });
 
             if (tabName === 'donasi') {
-                tabPesanan.setAttribute('aria-selected', 'false');
-                tabPesanan.className = 'px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
-                tabDonasi.setAttribute('aria-selected', 'true');
-                tabDonasi.className = 'px-5 py-3 bg-neoBlack text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
-                panelPesanan.classList.add('hidden');
-                panelDonasi.classList.remove('hidden');
                 loadDonationHistory();
-            } else {
-                tabDonasi.setAttribute('aria-selected', 'false');
-                tabDonasi.className = 'px-5 py-3 bg-white text-neoBlack neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
-                tabPesanan.setAttribute('aria-selected', 'true');
-                tabPesanan.className = 'px-5 py-3 bg-neoBlack text-white neo-btn rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 min-h-[44px]';
-                panelDonasi.classList.add('hidden');
-                panelPesanan.classList.remove('hidden');
+            } else if (tabName === 'grafik') {
+                renderAdminMonthlyAnalytics();
             }
             lucide.createIcons();
+        }
+
+        function formatCompactRupiahAdmin(val) {
+            const num = Number(val || 0);
+            if (num >= 1000000) return `Rp ${(num / 1000000).toFixed(1).replace(/\.0$/, '')}jt`;
+            if (num >= 1000) return `Rp ${Math.round(num / 1000)}rb`;
+            return `Rp ${num}`;
+        }
+
+        function renderAdminMonthlyAnalytics() {
+            const rangeVal = document.getElementById('admin-chart-range')?.value || '6';
+            const modeVal = document.getElementById('admin-chart-mode')?.value || 'full';
+            const rows = rangeVal === 'all' ? adminMonthlyRows : adminMonthlyRows.slice(-Number(rangeVal));
+
+            const sumTerkumpul = rows.reduce((a, r) => a + Number(r.terkumpul || 0), 0);
+            const sumSalur = rows.reduce((a, r) => a + Number(r.tersalurkan || 0), 0);
+            const sumTrx = rows.reduce((a, r) => a + Number(r.transaksi || 0), 0);
+            const avgDonasi = rows.length > 0 ? Math.round(sumTerkumpul / rows.length) : 0;
+            const rasio = sumTerkumpul > 0 ? Math.min(100, Math.round((sumSalur / sumTerkumpul) * 100)) : 0;
+
+            const kpiAvg = document.getElementById('kpi-avg-donasi');
+            const kpiRasio = document.getElementById('kpi-rasio-salur');
+            const kpiTrx = document.getElementById('kpi-total-trx');
+            if (kpiAvg) kpiAvg.textContent = formatRupiah(avgDonasi);
+            if (kpiRasio) kpiRasio.textContent = `${rasio}%`;
+            if (kpiTrx) kpiTrx.textContent = `${sumTrx} Transaksi`;
+
+            const tbody = document.getElementById('admin-monthly-table-body');
+            if (tbody) {
+                if (rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada data bulanan.</td></tr>';
+                } else {
+                    tbody.innerHTML = [...rows].reverse().map(r => {
+                        const selisih = Number(r.terkumpul || 0) - Number(r.tersalurkan || 0);
+                        return `
+                            <tr class="hover:bg-surfaceSoft/60">
+                                <td class="p-3.5 font-black text-neoBlack">${r.label || r.bulan}</td>
+                                <td class="p-3.5 text-center">${Number(r.transaksi || 0)}</td>
+                                <td class="p-3.5 text-right text-accentBlue font-black">${formatRupiah(r.penjualan || 0)}</td>
+                                <td class="p-3.5 text-right text-brandRed font-black">${formatRupiah(r.terkumpul || 0)}</td>
+                                <td class="p-3.5 text-right text-accentGreen font-black">${formatRupiah(r.tersalurkan || 0)}</td>
+                                <td class="p-3.5 text-right font-black ${selisih >= 0 ? 'text-neoBlack' : 'text-brandRed'}">${formatRupiah(selisih)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const canvas = document.getElementById('admin-monthly-chart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const labels = rows.map(r => r.label || r.bulan);
+            const datasets = [
+                {
+                    label: 'Donasi Terkumpul',
+                    data: rows.map(r => Number(r.terkumpul || 0)),
+                    backgroundColor: '#BA0000',
+                    borderColor: '#121212',
+                    borderWidth: 2,
+                    borderRadius: 6
+                },
+                {
+                    label: 'Sudah Tersalurkan',
+                    data: rows.map(r => Number(r.tersalurkan || 0)),
+                    backgroundColor: '#15803D',
+                    borderColor: '#121212',
+                    borderWidth: 2,
+                    borderRadius: 6
+                }
+            ];
+
+            if (modeVal === 'full') {
+                datasets.push({
+                    label: 'Omzet Penjualan Produk',
+                    data: rows.map(r => Number(r.penjualan || 0)),
+                    backgroundColor: '#1D4ED8',
+                    borderColor: '#121212',
+                    borderWidth: 2,
+                    borderRadius: 6
+                });
+            }
+
+            if (adminMonthlyChartInstance) {
+                adminMonthlyChartInstance.destroy();
+            }
+
+            adminMonthlyChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+                                color: '#121212',
+                                boxWidth: 14,
+                                boxHeight: 14
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#121212',
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`,
+                                afterBody: (items) => {
+                                    const idx = items[0]?.dataIndex;
+                                    const row = idx !== undefined ? rows[idx] : null;
+                                    return row ? [`Transaksi Lunas: ${Number(row.transaksi || 0)} pesanan`] : [];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }, color: '#121212' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#E2E8F0' },
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+                                color: '#475569',
+                                callback: (v) => formatCompactRupiahAdmin(v)
+                            }
+                        }
+                    }
+                }
+            });
         }
 
         // Ambil Rekapitulasi Real-Time (GET /api/admin/rekap)
@@ -930,6 +1172,15 @@
 
             const formSaldoEl = document.getElementById('form-saldo-tersedia');
             if (formSaldoEl) formSaldoEl.textContent = formatRupiah(saldoDonasiTersedia);
+
+            const pendingApprovalCount = Number(produkRekap.menunggu_persetujuan || 0);
+            const drawerPendingBadge = document.getElementById('pending-approval-badge');
+            const tabPendingBadge = document.getElementById('tab-pending-approval-badge');
+            if (drawerPendingBadge) drawerPendingBadge.textContent = String(pendingApprovalCount);
+            if (tabPendingBadge) tabPendingBadge.textContent = String(pendingApprovalCount);
+
+            adminMonthlyRows = Array.isArray(rekap.donasi_per_bulan) ? rekap.donasi_per_bulan : [];
+            renderAdminMonthlyAnalytics();
         }
 
         // Ambil Daftar Pesanan Masuk (GET /api/admin/pesanan)
