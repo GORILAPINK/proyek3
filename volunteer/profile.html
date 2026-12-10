@@ -272,12 +272,15 @@
                 <p class="text-xs sm:text-sm font-bold text-slate-600">
                     Kelola karya relawan atau telusuri donasi yang sedang aktif.
                 </p>
-                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter Status Produk">
-                    <button type="button" data-status-filter="tersedia" class="status-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider min-h-[36px]" aria-pressed="true">Tersedia</button>
-                    <button type="button" data-status-filter="menunggu_persetujuan" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Menunggu Izin</button>
-                    <button type="button" data-status-filter="ditolak" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Ditolak</button>
-                    <button type="button" data-status-filter="dipesan" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Dipesan</button>
-                    <button type="button" data-status-filter="terjual" class="status-filter-btn px-3 py-1.5 bg-white text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wider hover:bg-surfaceSoft min-h-[36px]" aria-pressed="false">Terjual</button>
+                <div class="flex items-center gap-2.5">
+                    <label for="status-filter-select" class="text-xs font-black uppercase tracking-wider text-slate-600">Status:</label>
+                    <select id="status-filter-select" data-neo-select aria-label="Filter Status Produk">
+                        <option value="tersedia" selected>Tersedia</option>
+                        <option value="menunggu_persetujuan">Menunggu Izin</option>
+                        <option value="ditolak">Ditolak</option>
+                        <option value="dipesan">Dipesan</option>
+                        <option value="terjual">Terjual</option>
+                    </select>
                 </div>
             </div>
         </header>
@@ -346,7 +349,7 @@
         const emptyState = document.getElementById('empty-state');
         const emptyStateMsg = document.getElementById('empty-state-msg');
         const retryLoadBtn = document.getElementById('retry-load-btn');
-        const statusFilterBtns = document.querySelectorAll('.status-filter-btn');
+        const statusFilterSelect = document.getElementById('status-filter-select');
 
         let currentStatusFilter = 'tersedia';
 
@@ -568,20 +571,11 @@
             }
         }
 
-        statusFilterBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const targetStatus = btn.dataset.statusFilter;
-                statusFilterBtns.forEach((b) => {
-                    const active = b === btn;
-                    b.classList.toggle('bg-brandRed', active);
-                    b.classList.toggle('text-white', active);
-                    b.classList.toggle('bg-white', !active);
-                    b.classList.toggle('text-neoBlack', !active);
-                    b.setAttribute('aria-pressed', String(active));
-                });
-                loadProducts(targetStatus);
+        if (statusFilterSelect) {
+            statusFilterSelect.addEventListener('change', () => {
+                loadProducts(statusFilterSelect.value);
             });
-        });
+        }
 
         retryLoadBtn.addEventListener('click', () => loadProducts(currentStatusFilter));
 
@@ -674,14 +668,10 @@
             syncNavbarProfile();
             const urlParams = new URLSearchParams(window.location.search);
             const initialStatusParam = urlParams.get('status') || 'tersedia';
-            document.querySelectorAll('.status-filter-btn').forEach((btn) => {
-                const active = btn.dataset.statusFilter === initialStatusParam;
-                btn.classList.toggle('bg-brandRed', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('bg-white', !active);
-                btn.classList.toggle('text-neoBlack', !active);
-                btn.setAttribute('aria-pressed', String(active));
-            });
+            if (statusFilterSelect) {
+                statusFilterSelect.value = initialStatusParam;
+                if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(statusFilterSelect);
+            }
             loadProducts(initialStatusParam);
         });
 
@@ -718,7 +708,8 @@
             if (e.key === 'Escape' && isMenuOpen) toggleMenu();
         });
     </script>
-    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <!-- Dialog & Select Kustom Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-select.js"></script>
     <script src="../comithrift-dialog.js"></script>
 </body>
 </html>

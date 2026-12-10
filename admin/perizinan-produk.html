@@ -220,19 +220,15 @@
                 <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight mt-2">Perizinan Unggah Produk</h1>
                 <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">Periksa kelayakan produk unggahan Relawan sebelum ditayangkan ke katalog publik.</p>
             </div>
-            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Status Perizinan">
-                <button type="button" data-approval-filter="menunggu_persetujuan" onclick="loadApprovalProducts('menunggu_persetujuan')"
-                    class="approval-tab px-4 py-2 bg-brandRed text-white neo-border-sm rounded-xl text-xs font-black uppercase min-h-[44px]">
-                    Menunggu Izin (<span id="count-pending">0</span>)
-                </button>
-                <button type="button" data-approval-filter="ditolak" onclick="loadApprovalProducts('ditolak')"
-                    class="approval-tab px-4 py-2 bg-white text-neoBlack neo-border-sm rounded-xl text-xs font-black uppercase hover:bg-surfaceSoft min-h-[44px]">
-                    Ditolak
-                </button>
-                <button type="button" data-approval-filter="tersedia" onclick="loadApprovalProducts('tersedia')"
-                    class="approval-tab px-4 py-2 bg-white text-neoBlack neo-border-sm rounded-xl text-xs font-black uppercase hover:bg-surfaceSoft min-h-[44px]">
-                    Sudah Tayang
-                </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3 py-2 bg-amber-50 text-amber-900 neo-border-sm rounded-xl text-xs font-black uppercase">
+                    Antrean: <span id="count-pending">0</span>
+                </span>
+                <select id="approval-filter-select" data-neo-select onchange="loadApprovalProducts(this.value)" aria-label="Filter Status Perizinan">
+                    <option value="menunggu_persetujuan" selected>Menunggu Izin</option>
+                    <option value="ditolak">Ditolak</option>
+                    <option value="tersedia">Sudah Tayang</option>
+                </select>
             </div>
         </header>
 
@@ -326,13 +322,11 @@
         }
 
         function setActiveTab(status) {
-            document.querySelectorAll('.approval-tab').forEach(btn => {
-                const active = btn.dataset.approvalFilter === status;
-                btn.classList.toggle('bg-brandRed', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('bg-white', !active);
-                btn.classList.toggle('text-neoBlack', !active);
-            });
+            const sel = document.getElementById('approval-filter-select');
+            if (sel && sel.value !== status) {
+                sel.value = status;
+                if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(sel);
+            }
         }
 
         async function loadApprovalProducts(status = currentFilter) {
@@ -531,6 +525,7 @@
 
         loadApprovalProducts('menunggu_persetujuan');
     </script>
+    <script src="../comithrift-select.js"></script>
     <script src="../comithrift-dialog.js"></script>
 </body>
 </html>

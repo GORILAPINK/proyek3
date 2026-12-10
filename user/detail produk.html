@@ -303,23 +303,23 @@
 
         <!-- FILTER KATEGORI & UKURAN (F-01, T-01) -->
         <section aria-label="Filter Katalog Produk" class="bg-white neo-card rounded-2xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="space-y-1.5">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-600 block">Filter Kategori</span>
-                    <div id="category-filter-group" role="group" aria-label="Filter berdasarkan kategori" class="flex flex-wrap gap-2">
-                        <button type="button" data-filter-cat="all" onclick="setCategoryFilter('all')" class="cat-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide min-h-[36px]" aria-pressed="true">Semua</button>
-                    </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="category-filter-select" class="text-[11px] font-black uppercase tracking-wider text-slate-600 shrink-0">Kategori:</label>
+                    <select id="category-filter-select" data-neo-select onchange="setCategoryFilter(this.value)" aria-label="Filter berdasarkan kategori">
+                        <option value="all" selected>Semua Kategori</option>
+                    </select>
                 </div>
-                <div class="space-y-1.5">
-                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-600 block">Filter Ukuran</span>
-                    <div id="size-filter-group" role="group" aria-label="Filter berdasarkan ukuran" class="flex flex-wrap gap-2">
-                        <button type="button" data-filter-size="all" onclick="setSizeFilter('all')" class="size-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide min-h-[36px]" aria-pressed="true">Semua</button>
-                        <button type="button" data-filter-size="S" onclick="setSizeFilter('S')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">S</button>
-                        <button type="button" data-filter-size="M" onclick="setSizeFilter('M')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">M</button>
-                        <button type="button" data-filter-size="L" onclick="setSizeFilter('L')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">L</button>
-                        <button type="button" data-filter-size="XL" onclick="setSizeFilter('XL')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">XL</button>
-                        <button type="button" data-filter-size="All Size" onclick="setSizeFilter('All Size')" class="size-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]" aria-pressed="false">All Size</button>
-                    </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="size-filter-select" class="text-[11px] font-black uppercase tracking-wider text-slate-600 shrink-0">Ukuran:</label>
+                    <select id="size-filter-select" data-neo-select onchange="setSizeFilter(this.value)" aria-label="Filter berdasarkan ukuran">
+                        <option value="all" selected>Semua Ukuran</option>
+                        <option value="S">Ukuran S</option>
+                        <option value="M">Ukuran M</option>
+                        <option value="L">Ukuran L</option>
+                        <option value="XL">Ukuran XL</option>
+                        <option value="All Size">All Size</option>
+                    </select>
                 </div>
             </div>
         </section>
@@ -389,45 +389,36 @@
         const toastRegion = document.getElementById('toast-region');
 
         function populateCategoryFilters(items) {
-            const group = document.getElementById('category-filter-group');
-            if (!group) return;
+            const selectEl = document.getElementById('category-filter-select');
+            if (!selectEl) return;
             const categories = Array.from(new Set(items.map(p => (p.category || '').trim()).filter(Boolean)));
-            group.innerHTML = `<button type="button" data-filter-cat="all" onclick="setCategoryFilter('all')" class="cat-filter-btn px-3 py-1.5 bg-brandRed text-white neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide min-h-[36px]" aria-pressed="true">Semua</button>`;
+            selectEl.innerHTML = '<option value="all" selected>Semua Kategori</option>';
             categories.forEach(cat => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.dataset.filterCat = cat;
-                btn.className = 'cat-filter-btn px-3 py-1.5 bg-surfaceSoft text-neoBlack neo-border-sm rounded-lg text-xs font-black uppercase tracking-wide hover:bg-white min-h-[36px]';
-                btn.setAttribute('aria-pressed', 'false');
-                btn.textContent = cat;
-                btn.addEventListener('click', () => setCategoryFilter(cat));
-                group.appendChild(btn);
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                selectEl.appendChild(opt);
             });
+            if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(selectEl);
         }
 
         function setCategoryFilter(cat) {
             activeCategoryFilter = cat;
-            document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-                const active = btn.dataset.filterCat === cat;
-                btn.classList.toggle('bg-brandRed', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('bg-surfaceSoft', !active);
-                btn.classList.toggle('text-neoBlack', !active);
-                btn.setAttribute('aria-pressed', String(active));
-            });
+            const selectEl = document.getElementById('category-filter-select');
+            if (selectEl && selectEl.value !== cat) {
+                selectEl.value = cat;
+                if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(selectEl);
+            }
             filterProducts();
         }
 
         function setSizeFilter(size) {
             activeSizeFilter = size;
-            document.querySelectorAll('.size-filter-btn').forEach(btn => {
-                const active = btn.dataset.filterSize === size;
-                btn.classList.toggle('bg-brandRed', active);
-                btn.classList.toggle('text-white', active);
-                btn.classList.toggle('bg-surfaceSoft', !active);
-                btn.classList.toggle('text-neoBlack', !active);
-                btn.setAttribute('aria-pressed', String(active));
-            });
+            const selectEl = document.getElementById('size-filter-select');
+            if (selectEl && selectEl.value !== size) {
+                selectEl.value = size;
+                if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(selectEl);
+            }
             filterProducts();
         }
 
@@ -792,6 +783,7 @@
         syncRoleNavigation();
         lucide.createIcons();
     </script>
+    <script src="../comithrift-select.js"></script>
 </body>
 
 </html>

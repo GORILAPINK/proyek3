@@ -754,13 +754,13 @@
                         <p class="text-xs font-bold text-slate-600">Pantau performa donasi terkumpul, penyaluran yayasan, dan omzet penjualan produk tiap bulan.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <select id="admin-chart-range" onchange="renderAdminMonthlyAnalytics()" aria-label="Pilih rentang bulan grafik"
+                        <select id="admin-chart-range" data-neo-select onchange="renderAdminMonthlyAnalytics()" aria-label="Pilih rentang bulan grafik"
                             class="px-3 py-2 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs uppercase min-h-[44px]">
                             <option value="6">6 Bulan Terakhir</option>
                             <option value="12">12 Bulan Terakhir</option>
                             <option value="all">Semua Bulan</option>
                         </select>
-                        <select id="admin-chart-mode" onchange="renderAdminMonthlyAnalytics()" aria-label="Pilih metrik grafik"
+                        <select id="admin-chart-mode" data-neo-select onchange="renderAdminMonthlyAnalytics()" aria-label="Pilih metrik grafik"
                             class="px-3 py-2 bg-surfaceSoft neo-border-sm rounded-xl font-black text-xs uppercase min-h-[44px]">
                             <option value="full">Lengkap (Donasi + Penjualan)</option>
                             <option value="donation">Fokus Donasi &amp; Penyaluran</option>
@@ -1827,7 +1827,8 @@
             loadAllAdminData();
         });
     </script>
-    <!-- Dialog Sistem Neo-Brutalist COMITHRIFT -->
+    <!-- Dialog & Select Kustom Neo-Brutalist COMITHRIFT -->
+    <script src="../comithrift-select.js"></script>
     <script src="../comithrift-dialog.js"></script>
 </body>
 
