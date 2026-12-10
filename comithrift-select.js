@@ -33,9 +33,7 @@
         const trigger = document.createElement('button');
         trigger.type = 'button';
         trigger.className = select.dataset.neoClass ||
-            'w-full sm:w-auto min-w-[180px] px-3.5 py-2.5 bg-surfaceSoft hover:bg-white text-neoBlack rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-between gap-3 transition-all min-h-[44px] cursor-pointer';
-        trigger.style.border = '2px solid #121212';
-        trigger.style.boxShadow = '3px 3px 0px #121212';
+            'neo-btn w-full sm:w-auto min-w-[180px] px-3.5 py-2.5 bg-surfaceSoft hover:bg-white text-neoBlack rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-between gap-3 transition-all min-h-[44px] cursor-pointer';
         trigger.setAttribute('aria-haspopup', 'listbox');
         trigger.setAttribute('aria-expanded', 'false');
         if (select.getAttribute('aria-label')) {
