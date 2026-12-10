@@ -321,6 +321,15 @@
                         <option value="All Size">All Size</option>
                     </select>
                 </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="condition-filter-select" class="text-[11px] font-black uppercase tracking-wider text-slate-600 shrink-0">Kondisi:</label>
+                    <select id="condition-filter-select" data-neo-select onchange="setConditionFilter(this.value)" aria-label="Filter berdasarkan kondisi">
+                        <option value="all" selected>Semua Kondisi</option>
+                        <option value="Sangat Baik">Sangat Baik</option>
+                        <option value="Baik">Baik</option>
+                        <option value="Layak Pakai">Layak Pakai</option>
+                    </select>
+                </div>
             </div>
         </section>
 
@@ -383,6 +392,7 @@
         let productsData = [];
         let activeCategoryFilter = 'all';
         let activeSizeFilter = 'all';
+        let activeConditionFilter = 'all';
 
         const productGrid = document.getElementById('product-grid');
         const noResults = document.getElementById('no-results');
@@ -417,6 +427,16 @@
             const selectEl = document.getElementById('size-filter-select');
             if (selectEl && selectEl.value !== size) {
                 selectEl.value = size;
+                if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(selectEl);
+            }
+            filterProducts();
+        }
+
+        function setConditionFilter(cond) {
+            activeConditionFilter = cond;
+            const selectEl = document.getElementById('condition-filter-select');
+            if (selectEl && selectEl.value !== cond) {
+                selectEl.value = cond;
                 if (window.COMITHRIFT_SELECT) window.COMITHRIFT_SELECT.refresh(selectEl);
             }
             filterProducts();
@@ -565,7 +585,9 @@
                     (p.category || '').toLowerCase() === activeCategoryFilter.toLowerCase();
                 const matchSize = activeSizeFilter === 'all' ||
                     (p.size || '').toLowerCase() === activeSizeFilter.toLowerCase();
-                return matchQuery && matchCat && matchSize;
+                const matchCond = activeConditionFilter === 'all' ||
+                    (p.condition || '').toLowerCase() === activeConditionFilter.toLowerCase();
+                return matchQuery && matchCat && matchSize && matchCond;
             });
             renderProducts(filtered);
         }
